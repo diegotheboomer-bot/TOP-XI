@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restaurant Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tracker for pitching restaurants: tick off visits, mark clients, keep notes, open the demo menus with each name.
+   Saved in this browser only (localStorage); Export/Import moves it between devices. */
+:root { --bg: #fff; --ink: #111; --mute: #707070; --line: #e8e8e8; --soft: #f3f3f3; --ok: #1f9d5c; }
+* { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; color: inherit; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.pad { max-width: 640px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+header { padding-top: max(22px, env(safe-area-inset-top)); }
+h1 { margin: 0; font: 900 clamp(34px, 10vw, 48px)/.95 "Archivo", sans-serif; letter-spacing: -.03em; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+.stats div { padding: 12px; border-radius: 14px; background: var(--soft); }
+.stats b { display: block; font: 900 26px/1 "Archivo", sans-serif; }
+.stats span { font-size: 12.5px; color: var(--mute); font-weight: 600; }
+.bar { height: 6px; margin-top: 12px; border-radius: 3px; background: var(--soft); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--ink); transition: width .3s; }
+.add { display: flex; gap: 8px; margin-top: 18px; }
+.add input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 16px; }
+.add button { padding: 0 16px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 700; cursor: pointer; }
+.top { position: sticky; top: 0; z-index: 5; margin-top: 14px; padding: 10px 0; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: none; padding: 6px 0; border: 0; border-bottom: 3px solid transparent; background: none; font-weight: 700; color: var(--mute); cursor: pointer; }
+.tabs button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+.tabs small { font-weight: 600; }
+.search { width: 100%; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--soft); font-size: 16px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { border-bottom: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; }
+.chk { width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 8px; background: none; display: grid; place-items: center; cursor: pointer; }
+.chk svg { width: 16px; height: 16px; opacity: 0; }
+li.v .chk { background: var(--ink); }
+li.v .chk svg { opacity: 1; }
+.nm { min-width: 0; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
+.nm b { display: block; font-weight: 700; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+li.v .nm b { color: var(--mute); }
+.nm span { display: block; font-size: 12.5px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: var(--soft); color: var(--mute); white-space: nowrap; }
+.tag.client { background: var(--ok); color: #fff; }
+.tag.no { background: #fbe9e9; color: #b3261e; }
+.more { display: none; padding: 0 0 14px 42px; }
+li.open .more { display: grid; gap: 10px; }
+.status { display: flex; flex-wrap: wrap; gap: 6px; }
+.status button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+.status button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; resize: vertical; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts a, .acts button { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--soft); font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: none; cursor: pointer; }
+.acts a.go { background: var(--ink); color: #fff; }
+.acts .del { color: #b3261e; }
+.empty { padding: 30px 0; text-align: center; color: var(--mute); }
+footer { padding-block: 26px calc(30px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--mute); font-size: 13px; }
+footer button, footer label { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; font-weight: 600; font-size: 13px; color: var(--ink); cursor: pointer; }
+footer p { flex-basis: 100%; margin: 6px 0 0; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header class="pad">
+  <h1>Restaurants</h1>
+  <div class="stats"><div><b id="sV">0</b><span>visited</span></div><div><b id="sC">0</b><span>clients</span></div><div><b id="sL">0</b><span>to visit</span></div></div>
+  <div class="bar"><i id="prog" style="width:0"></i></div>
+  <form class="add" id="add"><input id="newName" placeholder="Add a restaurant" autocomplete="off" aria-label="Restaurant name"><button>Add</button></form>
+</header>
+<div class="top"><div class="pad">
+  <nav class="tabs" id="tabs"></nav>
+  <input class="search" id="q" type="search" placeholder="Search" aria-label="Search">
+</div></div>
+<main class="pad"><ul id="list"></ul></main>
+<footer class="pad">
+  <button id="exp">Export backup</button>
+  <label>Import backup<input id="imp" type="file" accept="application/json" hidden></label>
+  <p>Saved on this phone only. Use Export to keep a copy or move it to another device.</p>
+</footer>
+<script>
+const KEY = "tracker-v1";
+const STATUS = [["", "No status"], ["interested", "Interested"], ["client", "Client"], ["no", "Not interested"]];
+const TYPES = { restaurant: "Restaurant", cafe: "Café", bar: "Bar", pub: "Pub", fast_food: "Fast food", ice_cream: "Ice cream" };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let items = [], filter = "all", openId = null;
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} draw(); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+const TABS = [["all", "All", () => true], ["todo", "To visit", (i) => !i.visited], ["visited", "Visited", (i) => i.visited], ["client", "Clients", (i) => i.status === "client"], ["interested", "Interested", (i) => i.status === "interested"]];
+
+function draw() {
+  const v = items.filter((i) => i.visited).length, c = items.filter((i) => i.status === "client").length;
+  sV.textContent = v; sC.textContent = c; sL.textContent = items.length - v;
+  prog.style.width = items.length ? (v / items.length) * 100 + "%" : 0;
+  tabs.innerHTML = TABS.map(([k, label, f]) => `<button data-tab="${k}" aria-pressed="${k === filter}">${label} <small>${items.filter(f).length}</small></button>`).join("");
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const show = items.filter(TABS.find((t) => t[0] === filter)[2]).filter((i) => !q || (i.name + " " + i.street).toLowerCase().includes(q));
+  list.innerHTML = show.map((i) => {
+    const tag = i.status === "client" ? '<span class="tag client">Client</span>' : i.status === "no" ? '<span class="tag no">No</span>' : i.status === "interested" ? '<span class="tag">Interested</span>' : "";
+    const sub = [TYPES[i.type] || "", i.street].filter(Boolean).join(" · ");
+    return `<li class="${i.visited ? "v" : ""} ${i.id === openId ? "open" : ""}" data-id="${i.id}">
+      <div class="row"><button class="chk" data-act="visit" aria-label="Visited" aria-pressed="${!!i.visited}"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>
+        <button class="nm" data-act="open"><b>${esc(i.name)}</b>${sub || i.note ? `<span>${esc(i.note || sub)}</span>` : ""}</button>${tag}</div>
+      <div class="more">
+        <div class="status">${STATUS.map(([k, l]) => `<button data-act="status" data-v="${k}" aria-pressed="${(i.status || "") === k}">${l}</button>`).join("")}</div>
+        <textarea data-act="note" placeholder="Notes: who you spoke to, price, follow-up date…">${esc(i.note || "")}</textarea>
+        <div class="acts"><a class="go" href="../templates/?name=${encodeURIComponent(i.name)}" target="_blank" rel="noopener">Show menus with this name</a>
+          <a href="https://www.google.com/maps/search/${encodeURIComponent(i.name + " Portimão")}" target="_blank" rel="noopener">Maps</a>
+          <button class="del" data-act="del">Delete</button></div>
+      </div></li>`;
+  }).join("") || `<li class="empty">Nothing here.</li>`;
+}
+
+list.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const li = b.closest("li"), it = items.find((x) => x.id === li.dataset.id);
+  const act = b.dataset.act;
+  if (act === "visit") { it.visited = !it.visited; it.visitedAt = it.visited ? new Date().toISOString().slice(0, 10) : null; save(); }
+  else if (act === "open") { openId = openId === it.id ? null : it.id; draw(); }
+  else if (act === "status") { it.status = b.dataset.v; save(); }
+  else if (act === "del" && confirm(`Delete ${it.name}?`)) { items = items.filter((x) => x !== it); save(); }
+});
+list.addEventListener("change", (e) => { if (e.target.dataset.act === "note") { items.find((x) => x.id === e.target.closest("li").dataset.id).note = e.target.value; save(); } });
+tabs.addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { filter = b.dataset.tab; draw(); } });
+document.getElementById("q").addEventListener("input", draw);
+document.getElementById("add").addEventListener("submit", (e) => {
+  e.preventDefault(); const n = newName.value.trim(); if (!n) return;
+  const it = { id: uid(), name: n, type: "", street: "", visited: false, status: "", note: "" };
+  items.unshift(it); openId = it.id; newName.value = ""; filter = "all"; save();
+});
+exp.addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(items, null, 1)], { type: "application/json" }));
+  a.download = "restaurants-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+});
+imp.addEventListener("change", async () => {
+  try { const d = JSON.parse(await imp.files[0].text()); if (Array.isArray(d) && confirm(`Replace your list with ${d.length} restaurants from the backup?`)) { items = d; save(); } }
+  catch { alert("That file is not a tracker backup."); }
+  imp.value = "";
+});
+
+(async () => {
+  items = load();
+  if (!items) {
+    // First visit: start from the restaurants on the Praia da Rocha walking route.
+    try { items = (await (await fetch("places.json")).json()).map((p) => ({ id: uid(), ...p, visited: false, status: "", note: "" })); } catch { items = []; }
+    save();
+  } else draw();
+})();
+</script>
+</body>
+</html>

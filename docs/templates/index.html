@@ -33,18 +33,24 @@ h1 em { font-style: normal; color: var(--accent); }
 .open { margin-top: auto; align-self: flex-start; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: #fff; font: 700 14px var(--body); text-decoration: none; }
 .open:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 footer { margin-top: 36px; color: var(--soft); font-size: 14px; }
+.nm { margin-top: 22px; display: grid; gap: 6px; max-width: 460px; }
+.nm label { font-weight: 700; font-size: 14px; }
+.nm div { display: flex; gap: 8px; }
+.nm input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font: 600 16px var(--body); background: #fff; }
+.nm button { padding: 0 18px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 700 15px var(--body); cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Menu <em>templates</em></h1>
-  <p class="intro">Fifteen designs for a restaurant's digital menu. Every one uses the same menu data, works in Portuguese and English, and is built for phones: the sections and categories stay pinned at the top, and tapping a category jumps to it. Tap a design to try it with the Sweet &amp; Salt menu.</p>
+  <p class="intro">Fifteen designs for a restaurant's digital menu. Every one uses the same menu data, works in Portuguese and English, and is built for phones: the sections and categories stay pinned at the top, and tapping a category jumps to it. Type a restaurant's name to see every design with it. The demo uses free stock photos (Unsplash).</p>
+  <form class="nm" id="nmf"><label for="nm">Restaurant name</label><div><input id="nm" autocomplete="off" placeholder="e.g. O Farol"><button>Show</button></div></form>
   <h2 class="group">With photos</h2>
   <div class="list" id="list"></div>
   <h2 class="group">No photos</h2>
   <p class="intro">For restaurants without food photos. These use the logo, or the restaurant's initials when there is no logo, and clean black-and-white geometric shapes instead of pictures. No photos needed, and they still look full and modern.</p>
   <div class="list" id="list2"></div>
-  <footer>All fifteen read <code>templates/menu.json</code>, so changing that file updates every design.</footer>
+  <footer>All fifteen read <code>templates/menu.json</code>, so changing that file updates every design. Food photos: Unsplash, free licence.</footer>
 </div>
 <script>
 const T = [
@@ -66,9 +72,10 @@ const T2 = [
   ["14-stone", "Stone", "Calm stone grey: one soft quarter-circle, a dark tab track and light rounded cards.", "Calm cafés, healthy food, terraces", ["#e9e7e2", "#f6f5f2", "#262624"], "Sora"],
   ["15-bauhaus", "Bauhaus", "One bold triangle, square buttons, uppercase type; every category opens with a full-width black band.", "Burger bars, casual and street food", ["#ffffff", "#0d0d0d", "#9a9a9a"], "Syne + DM Sans"],
 ];
+let Q = "";
 const card = ([slug, name, what, forWho, sw, font], k) => `
   <article class="t">
-    <div class="phone"><iframe src="${slug}/#menu" loading="lazy" title="${name} preview" tabindex="-1"></iframe><a href="${slug}/" aria-label="Open ${name}"></a></div>
+    <div class="phone"><iframe src="${slug}/${Q}#menu" loading="lazy" title="${name} preview" tabindex="-1"></iframe><a href="${slug}/${Q}" aria-label="Open ${name}"></a></div>
     <div class="info">
       <span class="num">${String(k + 1).padStart(2, "0")}</span>
       <h2>${name}</h2>
@@ -76,11 +83,24 @@ const card = ([slug, name, what, forWho, sw, font], k) => `
       <span class="for"><b>Best for:</b> ${forWho}</span>
       <span class="sw">${sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
       <span class="font">${font}</span>
-      <a class="open" href="${slug}/">Open ${name}</a>
+      <a class="open" href="${slug}/${Q}">Open ${name}</a>
     </div>
   </article>`;
-document.getElementById("list").innerHTML = T.map((t, k) => card(t, k)).join("");
-document.getElementById("list2").innerHTML = T2.map((t, k) => card(t, k + T.length)).join("");
+// ?name=... shows every template under that restaurant's name.
+function draw() {
+  const name = (new URLSearchParams(location.search).get("name") || "").trim();
+  Q = name ? "?name=" + encodeURIComponent(name) : "";
+  document.getElementById("nm").value = name;
+  document.getElementById("list").innerHTML = T.map((t, k) => card(t, k)).join("");
+  document.getElementById("list2").innerHTML = T2.map((t, k) => card(t, k + T.length)).join("");
+}
+document.getElementById("nmf").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = document.getElementById("nm").value.trim();
+  history.replaceState(null, "", v ? "?name=" + encodeURIComponent(v) : location.pathname);
+  draw();
+});
+draw();
 </script>
 </body>
 </html>

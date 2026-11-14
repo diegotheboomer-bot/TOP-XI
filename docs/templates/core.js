@@ -189,6 +189,9 @@
       document.head.append(press);
       Menu.data = await (await fetch(new URL("templates/menu.json", ROOT))).json();
       Menu.info = Menu.data.info;
+      // ?name=Restaurant shows the demo under that restaurant's name (initials replace the logo).
+      const custom = new URLSearchParams(location.search).get("name");
+      if (custom && custom.trim()) Object.assign(Menu.info, { name: custom.trim().slice(0, 60), logo: null, maps: "https://maps.google.com/?q=" + encodeURIComponent(custom.trim() + " Portimão") });
       const saved = store.get();
       Menu.lang = saved || ((navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en");
       Menu.t = STRINGS[Menu.lang];

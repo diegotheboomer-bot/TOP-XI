@@ -35,7 +35,7 @@ python3 sweet-salt/phone/build.py https://diegotheboomer-bot.github.io/TOP-XI/ -
 
 Ten different menu designs live in `docs/templates/` and are previewed at
 https://diegotheboomer-bot.github.io/TOP-XI/templates/. They all read `docs/templates/menu.json`
-(written by `python3 sweet-salt/templates/make_data.py`) through the shared `docs/templates/core.js`,
+(a generic demo with Unsplash stock photos, written by `python3 sweet-salt/templates/make_demo.py`; add `?name=Restaurant` to any template link to show that name) through the shared `docs/templates/core.js`,
 which handles Portuguese/English, sections, opening hours and the dish popup.
 
 For a new restaurant: copy `core.js`, the chosen template folder and a `menu.json` in the same shape

@@ -1,0 +1,434 @@
+[
+{
+"name": "O Seu Bitoque",
+"type": "restaurant",
+"street": "Avenida São Lourenço da Barrosa (V6)",
+"cuisine": ""
+},
+{
+"name": "Vitaminas",
+"type": "restaurant",
+"street": "Avenida São Lourenço da Barrosa (V6)",
+"cuisine": "salad"
+},
+{
+"name": "Sopas & Companhia",
+"type": "restaurant",
+"street": "Avenida São Lourenço da Barrosa (V6)",
+"cuisine": ""
+},
+{
+"name": "Sergio’s coffee shop",
+"type": "cafe",
+"street": "Rua do Luar",
+"cuisine": ""
+},
+{
+"name": "Luna",
+"type": "restaurant",
+"street": "Rua do Luar",
+"cuisine": "regional"
+},
+{
+"name": "Taffy´s",
+"type": "bar",
+"street": "Rua do Miradouro",
+"cuisine": ""
+},
+{
+"name": "Charminar",
+"type": "restaurant",
+"street": "Rua do Miradouro",
+"cuisine": ""
+},
+{
+"name": "Morango Ice I",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Chefão Steakhouse",
+"type": "restaurant",
+"street": "Rua do Miradouro",
+"cuisine": "steak_house"
+},
+{
+"name": "Mar à Vista",
+"type": "cafe",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Bistro Italiano",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "italian"
+},
+{
+"name": "Gelados da Rocha",
+"type": "ice_cream",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Asia Tokyo Restaurante Chines Japones",
+"type": "restaurant",
+"street": "Praceta do Sol",
+"cuisine": ""
+},
+{
+"name": "Fiordilatte",
+"type": "ice_cream",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Tapas Destapas",
+"type": "restaurant",
+"street": "Beco do Sol",
+"cuisine": ""
+},
+{
+"name": "Vinhos & Comidas",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Super Juice",
+"type": "fast_food",
+"street": "Beco do Sol",
+"cuisine": "juice"
+},
+{
+"name": "San Martino",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "pizza;italian"
+},
+{
+"name": "Três Palmeiras",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Pronúncia do Norte",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Gelataria da Rocha",
+"type": "cafe",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Fogo de Chão",
+"type": "restaurant",
+"street": "Rua do Sol",
+"cuisine": ""
+},
+{
+"name": "La Capriciosa",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "italian"
+},
+{
+"name": "Manhattan Cafe",
+"type": "bar",
+"street": "Rua do Sol",
+"cuisine": ""
+},
+{
+"name": "Restaurante F",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "La Gioconda",
+"type": "ice_cream",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "The Irish Rover",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Terrazza",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "italian"
+},
+{
+"name": "O Típico",
+"type": "pub",
+"street": "Rua do Sol",
+"cuisine": ""
+},
+{
+"name": "Café del Mar",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "portuguese;fish"
+},
+{
+"name": "Caffé da Rocha",
+"type": "cafe",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Gelato Di Rocha",
+"type": "ice_cream",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Bacchus Pub",
+"type": "pub",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Ireland’s Eye",
+"type": "pub",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Mursa",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Rock Sports",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Caip&Bar",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Moonlight Bar",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Shisha Time",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Aloha Bar",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "BurgerLab",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "O Barão",
+"type": "restaurant",
+"street": "Praceta Afonso de Albuquerque",
+"cuisine": ""
+},
+{
+"name": "Red Lion Bar",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Spot3",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Adris",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Bog Bites",
+"type": "fast_food",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Bar Diagonal",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Croke Park Bar",
+"type": "pub",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Cheers",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Restaurante Sol",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "portuguese"
+},
+{
+"name": "Vila Mariazinha Bar",
+"type": "bar",
+"street": "Rua António Feu",
+"cuisine": ""
+},
+{
+"name": "Lena Gourmet",
+"type": "cafe",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Merendeira",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Frozen",
+"type": "ice_cream",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Boogie",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Vista",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Hollywood Steakhouse",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Cletonina",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "italian;pizza"
+},
+{
+"name": "Grand Caffè",
+"type": "restaurant",
+"street": "Estrada da Rocha",
+"cuisine": ""
+},
+{
+"name": "Amanti Praia da Rocha - Pizza, Pasta & Tartufo",
+"type": "restaurant",
+"street": "Rua do Mar",
+"cuisine": "pizza;pasta;italian;fine_dining"
+},
+{
+"name": "Bamboo Garden",
+"type": "restaurant",
+"street": "Rua Caetano Feu",
+"cuisine": ""
+},
+{
+"name": "Retro Icecream",
+"type": "ice_cream",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Angelo's Restaurant & Bar",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "international"
+},
+{
+"name": "Pizzeria La Dolce Vita",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "pizza;italian;portuguese"
+},
+{
+"name": "La Dolce Vita Gelato",
+"type": "ice_cream",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "La Dolce Vita Buffet",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": "pizza;italian;portuguese"
+},
+{
+"name": "Meeresfrüchte",
+"type": "restaurant",
+"street": "Rua Bartolomeu Dias",
+"cuisine": ""
+},
+{
+"name": "Eiscafé",
+"type": "cafe",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Wine food&friends",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Mandala",
+"type": "bar",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "Palmar",
+"type": "cafe",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+},
+{
+"name": "O Farol",
+"type": "restaurant",
+"street": "Avenida Tomás Cabreira",
+"cuisine": ""
+}
+]
