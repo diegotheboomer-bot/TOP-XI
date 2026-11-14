@@ -23,7 +23,7 @@ h1 { margin: 0; font: 900 clamp(34px, 10vw, 48px)/.95 "Archivo", sans-serif; let
 .stats span { font-size: 12.5px; color: var(--mute); font-weight: 600; }
 .bar { height: 6px; margin-top: 12px; border-radius: 3px; background: var(--soft); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--ink); transition: width .3s; }
-.leaflet-tile-pane { filter: grayscale(.7) contrast(.95); }
+
 #map { height: 340px; margin-top: 16px; border-radius: 16px; background: #eee; z-index: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--mute); }
 .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
@@ -117,7 +117,7 @@ function drawMap() {
   if (!window.L) return;
   if (!map) {
     map = L.map("map", { zoomControl: true, attributionControl: true, renderer: L.canvas({ tolerance: 12 }) });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Esri, HERE, Garmin, © OpenStreetMap" }).addTo(map);
     // From just south of Continente down to the beach.
     map.fitBounds([[37.1162, -8.5565], [37.1336, -8.5262]]);
     layer = L.layerGroup().addTo(map);
@@ -145,13 +145,13 @@ function draw() {
     const maps = i.lat ? `https://www.google.com/maps/search/?api=1&query=${i.lat},${i.lon}` : `https://www.google.com/maps/search/${encodeURIComponent(i.name + " Portimão")}`;
     return `<li class="${i.visited ? "v" : ""} ${i.id === openId ? "open" : ""}" data-id="${i.id}">
       <div class="row"><button class="chk" data-act="visit" aria-label="Visited" aria-pressed="${!!i.visited}"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>
-        <a class="loc" href="${maps}" target="_blank" rel="noopener" aria-label="Where it is">${i.xy ? `<i style="left:${i.xy[0]}%;top:${i.xy[1]}%"></i>` : ""}</a>
+        <a class="loc" href="${maps}" aria-label="Where it is">${i.xy ? `<i style="left:${i.xy[0]}%;top:${i.xy[1]}%"></i>` : ""}</a>
         <button class="nm" data-act="open"><b>${esc(i.name)}</b>${sub || i.note ? `<span>${esc(i.note || sub)}</span>` : ""}</button>${tag}</div>
       <div class="more">
         <div class="status">${STATUS.map(([k, l]) => `<button data-act="status" data-v="${k}" aria-pressed="${(i.status || "") === k}">${l}</button>`).join("")}</div>
         <textarea data-act="note" placeholder="Notes: who you spoke to, price, follow-up date…">${esc(i.note || "")}</textarea>
-        <div class="acts"><a class="go" href="../templates/?name=${encodeURIComponent(i.name)}" target="_blank" rel="noopener">Show menus with this name</a>
-          <a href="${maps}" target="_blank" rel="noopener">Maps</a>
+        <div class="acts"><a class="go" href="../templates/?name=${encodeURIComponent(i.name)}">Show menus with this name</a>
+          <a href="${maps}">Maps</a>
           <button class="del" data-act="del">Delete</button></div>
       </div></li>`;
   };
