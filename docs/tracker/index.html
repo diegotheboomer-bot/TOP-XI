@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Restaurant Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Tracker for pitching restaurants: tick off visits, mark clients, keep notes, open the demo menus with each name.
@@ -22,6 +23,13 @@ h1 { margin: 0; font: 900 clamp(34px, 10vw, 48px)/.95 "Archivo", sans-serif; let
 .stats span { font-size: 12.5px; color: var(--mute); font-weight: 600; }
 .bar { height: 6px; margin-top: 12px; border-radius: 3px; background: var(--soft); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--ink); transition: width .3s; }
+.leaflet-tile-pane { filter: grayscale(.7) contrast(.95); }
+#map { height: 340px; margin-top: 16px; border-radius: 16px; background: #eee; z-index: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--mute); }
+.legend i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
+.leaflet-popup-content { margin: 10px 12px; font: 13px/1.4 "Inter", sans-serif; }
+.leaflet-popup-content b { display: block; font-size: 14px; }
+.leaflet-popup-content button { margin-top: 6px; padding: 5px 10px; border: 0; border-radius: 6px; background: #111; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
 .add { display: flex; gap: 8px; margin-top: 18px; }
 .add input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 16px; }
 .add button { padding: 0 16px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 700; cursor: pointer; }
@@ -56,7 +64,7 @@ textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid 
 .acts a.go { background: var(--ink); color: #fff; }
 .acts .del { color: #b3261e; }
 .loc { position: relative; width: 40px; height: 40px; border-radius: 8px; background: #f3f3f3 var(--dots) center / 100% 100% no-repeat; overflow: hidden; display: block; }
-.loc i { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #e2456b; box-shadow: 0 0 0 2px #fff; }
+.loc i { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #e2456b; box-shadow: 0 0 0 2px #fff; }
 .grp { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 18px; padding: 10px 0 8px; border: 0; border-bottom: 2px solid var(--ink); background: none; text-align: left; cursor: pointer; }
 .grp b { font: 900 18px "Archivo", sans-serif; letter-spacing: -.01em; }
 .grp span { font-size: 12.5px; font-weight: 700; color: var(--mute); }
@@ -74,6 +82,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <h1>Restaurants</h1>
   <div class="stats"><div><b id="sV">0</b><span>visited</span></div><div><b id="sC">0</b><span>clients</span></div><div><b id="sL">0</b><span>to visit</span></div></div>
   <div class="bar"><i id="prog" style="width:0"></i></div>
+  <div id="map" aria-label="Map of the restaurants"></div>
+  <div class="legend"><span><i style="background:#9a9a9a"></i>To visit</span><span><i style="background:#111"></i>Visited</span><span><i style="background:#e0a100"></i>Interested</span><span><i style="background:#1f9d5c"></i>Client</span><span><i style="background:#d33"></i>Not interested</span></div>
   <form class="add" id="add"><input id="newName" placeholder="Add a restaurant" autocomplete="off" aria-label="Restaurant name"><button>Add</button></form>
 </header>
 <div class="top"><div class="pad">
@@ -86,6 +96,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <label>Import backup<input id="imp" type="file" accept="application/json" hidden></label>
   <p>Saved on this phone only. Use Export to keep a copy or move it to another device.</p>
 </footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const KEY = "tracker-v2", OLD = "tracker-v1";
 let AREAS = [], shut = new Set();
@@ -100,7 +111,28 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 const TABS = [["all", "All", () => true], ["todo", "To visit", (i) => !i.visited], ["visited", "Visited", (i) => i.visited], ["client", "Clients", (i) => i.status === "client"], ["interested", "Interested", (i) => i.status === "interested"]];
 
+let map = null, layer = null;
+const colour = (i) => i.status === "client" ? "#1f9d5c" : i.status === "no" ? "#d33" : i.status === "interested" ? "#e0a100" : i.visited ? "#111" : "#9a9a9a";
+function drawMap() {
+  if (!window.L) return;
+  if (!map) {
+    map = L.map("map", { zoomControl: false, attributionControl: true });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    // From just south of Continente down to the beach.
+    map.fitBounds([[37.1162, -8.5565], [37.1336, -8.5262]]);
+    layer = L.layerGroup().addTo(map);
+  }
+  layer.clearLayers();
+  for (const i of items) if (i.lat) L.circleMarker([i.lat, i.lon], { radius: 4, weight: 1, color: "#fff", fillColor: colour(i), fillOpacity: 1 })
+    .bindPopup(`<b>${esc(i.name)}</b>${esc(i.area || "")}<br><button data-goto="${i.id}">Open in list</button>`).addTo(layer);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-goto]"); if (!b) return;
+  const it = items.find((x) => x.id === b.dataset.goto); filter = "all"; document.getElementById("q").value = ""; shut.delete(it.area || "Added by you"); openId = it.id; map.closePopup(); draw();
+  document.querySelector(`li[data-id="${it.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 function draw() {
+  drawMap();
   const v = items.filter((i) => i.visited).length, c = items.filter((i) => i.status === "client").length;
   sV.textContent = v; sC.textContent = c; sL.textContent = items.length - v;
   prog.style.width = items.length ? (v / items.length) * 100 + "%" : 0;
