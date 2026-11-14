@@ -83,7 +83,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <div class="stats"><div><b id="sV">0</b><span>visited</span></div><div><b id="sC">0</b><span>clients</span></div><div><b id="sL">0</b><span>to visit</span></div></div>
   <div class="bar"><i id="prog" style="width:0"></i></div>
   <div id="map" aria-label="Map of the restaurants"></div>
-  <div class="legend"><span><i style="background:#9a9a9a"></i>To visit</span><span><i style="background:#111"></i>Visited</span><span><i style="background:#e0a100"></i>Interested</span><span><i style="background:#1f9d5c"></i>Client</span><span><i style="background:#d33"></i>Not interested</span></div>
+  <div class="legend"><span><i style="background:#e03131"></i>To visit</span><span><i style="background:#1f9d5c"></i>Visited</span></div>
   <form class="add" id="add"><input id="newName" placeholder="Add a restaurant" autocomplete="off" aria-label="Restaurant name"><button>Add</button></form>
 </header>
 <div class="top"><div class="pad">
@@ -112,19 +112,19 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const TABS = [["all", "All", () => true], ["todo", "To visit", (i) => !i.visited], ["visited", "Visited", (i) => i.visited], ["client", "Clients", (i) => i.status === "client"], ["interested", "Interested", (i) => i.status === "interested"]];
 
 let map = null, layer = null;
-const colour = (i) => i.status === "client" ? "#1f9d5c" : i.status === "no" ? "#d33" : i.status === "interested" ? "#e0a100" : i.visited ? "#111" : "#9a9a9a";
+const colour = (i) => i.visited ? "#1f9d5c" : "#e03131";
 function drawMap() {
   if (!window.L) return;
   if (!map) {
-    map = L.map("map", { zoomControl: false, attributionControl: true });
+    map = L.map("map", { zoomControl: true, attributionControl: true, renderer: L.canvas({ tolerance: 12 }) });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
     // From just south of Continente down to the beach.
     map.fitBounds([[37.1162, -8.5565], [37.1336, -8.5262]]);
     layer = L.layerGroup().addTo(map);
   }
   layer.clearLayers();
-  for (const i of items) if (i.lat) L.circleMarker([i.lat, i.lon], { radius: 4, weight: 1, color: "#fff", fillColor: colour(i), fillOpacity: 1 })
-    .bindPopup(`<b>${esc(i.name)}</b>${esc(i.area || "")}<br><button data-goto="${i.id}">Open in list</button>`).addTo(layer);
+  for (const i of items) if (i.lat) L.circleMarker([i.lat, i.lon], { radius: 6, weight: 1.5, color: "#fff", fillColor: colour(i), fillOpacity: 1 })
+    .bindPopup(`<b>${esc(i.name)}</b>${esc(i.area || "")}${i.status ? " · " + esc(STATUS.find((x) => x[0] === i.status)[1]) : ""}<br><button data-goto="${i.id}">Open in list</button>`).addTo(layer);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-goto]"); if (!b) return;
