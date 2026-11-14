@@ -33,7 +33,7 @@ h1 { margin: 0; font: 900 clamp(34px, 10vw, 48px)/.95 "Archivo", sans-serif; let
 .search { width: 100%; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--soft); font-size: 16px; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { border-bottom: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; }
+.row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; }
 .chk { width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 8px; background: none; display: grid; place-items: center; cursor: pointer; }
 .chk svg { width: 16px; height: 16px; opacity: 0; }
 li.v .chk { background: var(--ink); }
@@ -55,6 +55,13 @@ textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid 
 .acts a, .acts button { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--soft); font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: none; cursor: pointer; }
 .acts a.go { background: var(--ink); color: #fff; }
 .acts .del { color: #b3261e; }
+.loc { position: relative; width: 40px; height: 40px; border-radius: 8px; background: #f3f3f3 var(--dots) center / 100% 100% no-repeat; overflow: hidden; display: block; }
+.loc i { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #e2456b; box-shadow: 0 0 0 2px #fff; }
+.grp { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 18px; padding: 10px 0 8px; border: 0; border-bottom: 2px solid var(--ink); background: none; text-align: left; cursor: pointer; }
+.grp b { font: 900 18px "Archivo", sans-serif; letter-spacing: -.01em; }
+.grp span { font-size: 12.5px; font-weight: 700; color: var(--mute); }
+.grp span::after { content: " ▾"; }
+.grp.shut span::after { content: " ▸"; }
 .empty { padding: 30px 0; text-align: center; color: var(--mute); }
 footer { padding-block: 26px calc(30px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--mute); font-size: 13px; }
 footer button, footer label { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; font-weight: 600; font-size: 13px; color: var(--ink); cursor: pointer; }
@@ -80,7 +87,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <p>Saved on this phone only. Use Export to keep a copy or move it to another device.</p>
 </footer>
 <script>
-const KEY = "tracker-v1";
+const KEY = "tracker-v2", OLD = "tracker-v1";
+let AREAS = [], shut = new Set();
 const STATUS = [["", "No status"], ["interested", "Interested"], ["client", "Client"], ["no", "Not interested"]];
 const TYPES = { restaurant: "Restaurant", cafe: "Café", bar: "Bar", pub: "Pub", fast_food: "Fast food", ice_cream: "Ice cream" };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -99,29 +107,38 @@ function draw() {
   tabs.innerHTML = TABS.map(([k, label, f]) => `<button data-tab="${k}" aria-pressed="${k === filter}">${label} <small>${items.filter(f).length}</small></button>`).join("");
   const q = document.getElementById("q").value.trim().toLowerCase();
   const show = items.filter(TABS.find((t) => t[0] === filter)[2]).filter((i) => !q || (i.name + " " + i.street).toLowerCase().includes(q));
-  list.innerHTML = show.map((i) => {
+  const row = (i) => {
     const tag = i.status === "client" ? '<span class="tag client">Client</span>' : i.status === "no" ? '<span class="tag no">No</span>' : i.status === "interested" ? '<span class="tag">Interested</span>' : "";
     const sub = [TYPES[i.type] || "", i.street].filter(Boolean).join(" · ");
+    const maps = i.lat ? `https://www.google.com/maps/search/?api=1&query=${i.lat},${i.lon}` : `https://www.google.com/maps/search/${encodeURIComponent(i.name + " Portimão")}`;
     return `<li class="${i.visited ? "v" : ""} ${i.id === openId ? "open" : ""}" data-id="${i.id}">
       <div class="row"><button class="chk" data-act="visit" aria-label="Visited" aria-pressed="${!!i.visited}"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>
+        <a class="loc" href="${maps}" target="_blank" rel="noopener" aria-label="Where it is">${i.xy ? `<i style="left:${i.xy[0]}%;top:${i.xy[1]}%"></i>` : ""}</a>
         <button class="nm" data-act="open"><b>${esc(i.name)}</b>${sub || i.note ? `<span>${esc(i.note || sub)}</span>` : ""}</button>${tag}</div>
       <div class="more">
         <div class="status">${STATUS.map(([k, l]) => `<button data-act="status" data-v="${k}" aria-pressed="${(i.status || "") === k}">${l}</button>`).join("")}</div>
         <textarea data-act="note" placeholder="Notes: who you spoke to, price, follow-up date…">${esc(i.note || "")}</textarea>
         <div class="acts"><a class="go" href="../templates/?name=${encodeURIComponent(i.name)}" target="_blank" rel="noopener">Show menus with this name</a>
-          <a href="https://www.google.com/maps/search/${encodeURIComponent(i.name + " Portimão")}" target="_blank" rel="noopener">Maps</a>
+          <a href="${maps}" target="_blank" rel="noopener">Maps</a>
           <button class="del" data-act="del">Delete</button></div>
       </div></li>`;
+  };
+  const groups = [...new Set([...AREAS, ...show.map((i) => i.area || "Added by you")])];
+  list.innerHTML = groups.map((g) => {
+    const all = items.filter((i) => (i.area || "Added by you") === g), mine = show.filter((i) => (i.area || "Added by you") === g);
+    if (!mine.length) return "";
+    return `<li><button class="grp ${shut.has(g) ? "shut" : ""}" data-grp="${esc(g)}"><b>${esc(g)}</b><span>${all.filter((i) => i.visited).length}/${all.length} visited</span></button></li>${shut.has(g) ? "" : mine.map(row).join("")}`;
   }).join("") || `<li class="empty">Nothing here.</li>`;
 }
 
 list.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-grp]"); if (g) { const k = g.dataset.grp; shut.has(k) ? shut.delete(k) : shut.add(k); draw(); return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const li = b.closest("li"), it = items.find((x) => x.id === li.dataset.id);
   const act = b.dataset.act;
-  if (act === "visit") { it.visited = !it.visited; it.visitedAt = it.visited ? new Date().toISOString().slice(0, 10) : null; save(); }
+  if (act === "visit") { if (it.visited && !confirm(`Unmark ${it.name} as visited?`)) return; it.visited = !it.visited; it.visitedAt = it.visited ? new Date().toISOString().slice(0, 10) : null; save(); }
   else if (act === "open") { openId = openId === it.id ? null : it.id; draw(); }
-  else if (act === "status") { it.status = b.dataset.v; save(); }
+  else if (act === "status") { const v = b.dataset.v; if (v === (it.status || "")) return; const l = STATUS.find((x) => x[0] === v)[1]; if (confirm(`Set ${it.name} to “${l}”?`)) { it.status = v; save(); } }
   else if (act === "del" && confirm(`Delete ${it.name}?`)) { items = items.filter((x) => x !== it); save(); }
 });
 list.addEventListener("change", (e) => { if (e.target.dataset.act === "note") { items.find((x) => x.id === e.target.closest("li").dataset.id).note = e.target.value; save(); } });
@@ -129,7 +146,7 @@ tabs.addEventListener("click", (e) => { const b = e.target.closest("[data-tab]")
 document.getElementById("q").addEventListener("input", draw);
 document.getElementById("add").addEventListener("submit", (e) => {
   e.preventDefault(); const n = newName.value.trim(); if (!n) return;
-  const it = { id: uid(), name: n, type: "", street: "", visited: false, status: "", note: "" };
+  const it = { id: uid(), name: n, type: "", street: "", area: "", visited: false, status: "", note: "" };
   items.unshift(it); openId = it.id; newName.value = ""; filter = "all"; save();
 });
 exp.addEventListener("click", () => {
@@ -144,12 +161,26 @@ imp.addEventListener("change", async () => {
 });
 
 (async () => {
-  items = load();
-  if (!items) {
-    // First visit: start from the restaurants on the Praia da Rocha walking route.
-    try { items = (await (await fetch("places.json")).json()).map((p) => ({ id: uid(), ...p, visited: false, status: "", note: "" })); } catch { items = []; }
-    save();
-  } else draw();
+  let d = { areas: [], places: [] };
+  try { d = await (await fetch("places.json")).json(); } catch {}
+  AREAS = d.areas;
+  // Faint dots of every place, used as the background of each little location square.
+  const dots = d.places.map((p) => `<circle cx='${p.xy[0]}' cy='${p.xy[1]}' r='1.6' fill='%23c4c4c4'/>`).join("");
+  document.documentElement.style.setProperty("--dots", `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${dots}</svg>")`);
+  const fresh = (p) => ({ id: uid(), ...p, visited: false, status: "", note: "" });
+  let saved = load();
+  if (!saved) {
+    // Carry over ticks and notes from the first version of the tracker.
+    let old = null; try { old = JSON.parse(localStorage.getItem(OLD)); } catch {}
+    const byName = new Map((old || []).map((o) => [o.name, o]));
+    saved = d.places.map((p) => { const o = byName.get(p.name); return o ? { ...fresh(p), visited: o.visited, visitedAt: o.visitedAt, status: o.status, note: o.note } : fresh(p); });
+    (old || []).filter((o) => !o.type && !d.places.some((p) => p.name === o.name)).forEach((o) => saved.push({ ...o, area: "" }));
+  } else {
+    // Keep saved progress but refresh location data.
+    const byName = new Map(d.places.map((p) => [p.name, p]));
+    saved = saved.map((i) => byName.has(i.name) ? { ...i, ...byName.get(i.name), id: i.id } : i);
+  }
+  items = saved; save();
 })();
 </script>
 </body>
