@@ -69,18 +69,22 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .tip span { color: var(--mute); }
 [data-tip] { cursor: pointer; }
 rect[data-tip].sel { fill: #d9efe1; }
-.hit:hover + .dot, .dot.on { opacity: 1; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.chips h3, .rank-h { width: 100%; margin: 4px 0 2px; font-size: 12.5px; font-weight: 700; color: var(--mute); }
-.chip { padding: 7px 11px; border: 1px solid var(--edge); border-radius: 12px; background: rgba(255,255,255,.06); font-size: 12.5px; font-weight: 600; cursor: pointer; }
-.chip b { margin-left: 6px; color: var(--a); }
-.chip:hover { background: rgba(255,255,255,.12); }
-.top { display: grid; gap: 4px; }
-.top button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; width: 100%; padding: 8px 6px; border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer; }
-.top button:hover { background: rgba(255,255,255,.07); }
-.top .dd { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.top b { font-variant-numeric: tabular-nums; font-size: 13.5px; }
-.top em { font-style: normal; color: var(--mute); font-size: 16px; }
+* { -webkit-tap-highlight-color: transparent; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#line svg { touch-action: pan-y; cursor: crosshair; }
+.calh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.calh h2 { margin: 0; }
+.mnav { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.mnav span { min-width: 92px; text-align: center; }
+.mnav button { width: 30px; height: 30px; border: 1px solid var(--edge); border-radius: 10px; background: rgba(255,255,255,.06); cursor: pointer; }
+.mnav button:disabled { opacity: .3; cursor: default; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal small { text-align: center; font-size: 10.5px; color: var(--mute); padding-bottom: 2px; }
+.cal button, .cal i { aspect-ratio: 1; display: grid; place-items: center; border: 0; border-radius: 10px; font-size: 12.5px; font-weight: 700; font-style: normal; }
+.cal button { cursor: pointer; color: var(--ink); }
+.cal button:hover { outline: 1px solid rgba(255,255,255,.4); }
+.cal i { color: rgba(255,255,255,.18); }
+.cal .today { outline: 1.5px solid #fff; }
 .back { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; padding: 9px 14px; border: 1px solid var(--edge); border-radius: 14px; font-weight: 700; cursor: pointer; }
 .dayh { margin-top: 12px; padding: 18px; }
 .dayh h1 { margin: 0; font-size: clamp(24px, 7vw, 34px); letter-spacing: -.02em; }
@@ -105,8 +109,8 @@ footer { margin-top: 18px; font-size: 12px; color: var(--mute); text-align: cent
   <div class="grid">
     <section class="card glass span4"><h2 data-t="visits"></h2><p class="s" data-t="visitsSub"></p><div id="line"></div></section>
     <section class="card glass span2"><h2 data-t="hours"></h2><p class="s" data-t="hoursSub"></p><div id="hours"></div></section>
-    <section class="card glass span2"><h2 data-t="week"></h2><p class="s" data-t="weekSub"></p><div id="days"></div><div class="chips" id="wkdates"></div></section>
-    <section class="card glass span2"><h2 data-t="busiest"></h2><p class="s" data-t="busiestSub"></p><div class="top" id="busiest"></div></section>
+    <section class="card glass span2"><h2 data-t="week"></h2><p class="s" data-t="weekSub"></p><div id="days"></div></section>
+    <section class="card glass span2"><div class="calh"><h2 data-t="cal"></h2><div class="mnav"><button id="pm" aria-label="prev">‹</button><span id="mlbl"></span><button id="nxm" aria-label="next">›</button></div></div><div class="cal" id="cal"></div></section>
     <section class="card glass span2"><h2 data-t="langs"></h2><p class="s" data-t="langsSub"></p><div class="bars" id="langs"></div></section>
     <section class="card glass span2"><h2 data-t="dishes"></h2><p class="s" data-t="dishesSub"></p><div class="bars" id="dishes"></div></section>
     <section class="card glass span2"><h2 data-t="src"></h2><div class="split" id="srcBar"></div><div class="keys" id="srcKeys"></div>
@@ -120,8 +124,8 @@ footer { margin-top: 18px; font-size: 12px; color: var(--mute); text-align: cent
 <script>
 // Text in Portuguese or English, following the phone's language (?lang=pt|en overrides; the button switches).
 const T = {
-  pt: { sub: "Menu digital · Estatísticas", d: "dias", visits: "Visitas ao menu", visitsSub: "Por dia · toque num dia para ver os números", hours: "Horas de maior movimento", hoursSub: "Quando os clientes abrem o menu · toque numa barra",
-    week: "Dias da semana", weekSub: "Média no período · toque num dia da semana", langs: "Língua dos visitantes", langsSub: "Língua do telemóvel de quem abre o menu", dishes: "Pratos mais vistos", dishesSub: "Toques nos pratos do menu",
+  pt: { sub: "Menu digital · Estatísticas", d: "dias", visits: "Visitas ao menu", visitsSub: "Por dia · arraste para ver os números", hours: "Horas de maior movimento", hoursSub: "Quando os clientes abrem o menu · toque numa barra",
+    week: "Dias da semana", weekSub: "Média no período", langs: "Língua dos visitantes", langsSub: "Língua do telemóvel de quem abre o menu", dishes: "Pratos mais vistos", dishesSub: "Toques nos pratos do menu",
     src: "Como chegam", menuLang: "Idioma escolhido no menu", value: "O que isto lhe dá", valueSub: "Incluído na subscrição mensal",
     vals: ["Sabe quantas pessoas vêem o menu e a que horas, para planear a equipa.", "Vê que pratos chamam a atenção e pode destacá-los ou ajustar preços.", "Sabe que línguas falam os clientes, para o menu e para a equipa.", "Alterações ao menu feitas por mim, sempre que precisar."],
     foot: "Dados de exemplo para demonstração. Com um cliente ativo, estes números vêm das visitas reais ao menu.",
@@ -129,11 +133,11 @@ const T = {
     v: "visitas", uq: "únicos", qr: "pelo QR", between: (a, b) => `entre as ${a}h e as ${b}h`, avg: (d) => `em média à ${d}`,
     wd: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], wdl: ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"],
     srcs: ["QR na mesa", "Google / Maps", "Instagram"], loc: "pt-PT",
-    busiest: "Dias com mais movimento", busiestSub: "Toque num dia para ver os detalhes", recent: (w) => `${w[0].toUpperCase() + w.slice(1)}s no período · toque para abrir`, weekSub2: "Média no período · toque num dia da semana",
+    cal: "Dias", recent: (w) => `${w[0].toUpperCase() + w.slice(1)}s no período · toque para abrir`, weekSub2: "Média no período · toque num dia da semana",
     back: "← Voltar", prevD: "← Dia anterior", nextD: "Dia seguinte →", vsAvg: (p, w) => `${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}% vs média das ${w}s`, dayHours: "Visitas por hora", dayHoursSub: "Neste dia · toque numa barra", ofDay: "Neste dia", rankOf: (r, n) => `${r}.º dia mais movimentado de ${n}`,
     hint: "toque de novo para abrir o dia" },
-  en: { sub: "Digital menu · Analytics", d: "days", visits: "Menu visits", visitsSub: "Per day · tap a day to see the numbers", hours: "Busiest hours", hoursSub: "When guests open the menu · tap a bar",
-    week: "Days of the week", weekSub: "Average in the period · tap a weekday", langs: "Visitor languages", langsSub: "The phone language of people opening the menu", dishes: "Most viewed dishes", dishesSub: "Taps on dishes in the menu",
+  en: { sub: "Digital menu · Analytics", d: "days", visits: "Menu visits", visitsSub: "Per day · drag to see the numbers", hours: "Busiest hours", hoursSub: "When guests open the menu · tap a bar",
+    week: "Days of the week", weekSub: "Average in the period", langs: "Visitor languages", langsSub: "The phone language of people opening the menu", dishes: "Most viewed dishes", dishesSub: "Taps on dishes in the menu",
     src: "How they arrive", menuLang: "Language chosen in the menu", value: "What you get", valueSub: "Included in the monthly plan",
     vals: ["See how many people view the menu and when, to plan your staff.", "See which dishes get attention, so you can feature them or adjust prices.", "Know which languages your guests speak, for the menu and your team.", "Menu changes done by me, whenever you need."],
     foot: "Example data for demonstration. For an active client these numbers come from real menu visits.",
@@ -141,7 +145,7 @@ const T = {
     v: "visits", uq: "unique", qr: "via QR", between: (a, b) => `between ${a}:00 and ${b}:00`, avg: (d) => `on an average ${d}`,
     wd: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wdl: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     srcs: ["QR on the table", "Google / Maps", "Instagram"], loc: "en-GB",
-    busiest: "Busiest days", busiestSub: "Tap a day to see the details", recent: (w) => `${w}s in this period · tap to open`, weekSub2: "Average in the period · tap a weekday",
+    cal: "Days", recent: (w) => `${w}s in this period · tap to open`, weekSub2: "Average in the period · tap a weekday",
     back: "← Back", prevD: "← Previous day", nextD: "Next day →", vsAvg: (p, w) => `${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}% vs an average ${w}`, dayHours: "Visits per hour", dayHoursSub: "On this day · tap a bar", ofDay: "On this day", rankOf: (r, n) => `#${r} busiest of ${n} days`,
     hint: "tap again to open the day" },
 };
@@ -167,7 +171,7 @@ const langMix = LANGS.map(([c, f, p]) => [c, f, p * (0.8 + rnd() * 0.4)]);
 const dishW = DISHES.pt.map(() => 0.5 + rnd());
 const HS = HOURS.map((h) => h * (0.9 + rnd() * 0.2));
 
-let range = 30, selWd = null;
+let range = 30, LD = null, calM = null;
 const iso = (d) => d.toISOString().slice(0, 10);
 const wdOf = (d) => (d.getDay() + 6) % 7;
 // Per-day seeded random so a day always shows the same breakdown.
@@ -188,17 +192,21 @@ function draw() {
   kpis.innerHTML = [[fmt(total), `${growth >= 0 ? "▲" : "▼"} ${Math.abs(growth).toFixed(0)}% ${t.k[0][1]}`], [fmt(total * 0.78), t.k[1][1]], [fmt(dishClicks), t.k[2][1]], [fmt(total * 0.72), t.k[3][1]]]
     .map(([v, s], k) => `<div class="kpi glass"><span>${t.k[k][0]}</span><b>${v}</b><em>${s}</em></div>`).join("");
 
-  // Daily visits; each day can be tapped.
-  const W = Math.max(320, line.clientWidth || 900), H = 200, P = 22, max = Math.max(...cur.map((x) => x.v)) * 1.1;
-  const x = (k) => P + (k / (cur.length - 1)) * (W - P * 2), y = (v) => H - P - (v / max) * (H - P * 2);
-  const pts = cur.map((p, k) => `${x(k).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
-  const ticks = [0, Math.floor(cur.length / 2), cur.length - 1].map((k) => `<text class="axis" x="${x(k)}" y="${H - 4}" text-anchor="middle">${cur[k].d.toLocaleDateString(t.loc, { day: "numeric", month: "short" })}</text>`).join("");
-  line.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.visits}"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d3a3" stop-opacity=".45"/><stop offset="1" stop-color="#86d3a3" stop-opacity="0"/></linearGradient>
-    <linearGradient id="stroke" x1="0" x2="1"><stop offset="0" stop-color="#86d3a3"/><stop offset="1" stop-color="#4f9d78"/></linearGradient></defs>
-    ${[.25, .5, .75].map((f) => `<line x1="${P}" x2="${W - P}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="rgba(255,255,255,.08)"/>`).join("")}
-    <polygon points="${x(0)},${H - P} ${pts} ${x(cur.length - 1)},${H - P}" fill="url(#fill)"/><polyline points="${pts}" fill="none" stroke="url(#stroke)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${ticks}
-    ${cur.map((p, k) => { const w = (W - P * 2) / cur.length, dd = p.d.toLocaleDateString(t.loc, { weekday: "long", day: "numeric", month: "long" });
-      return `<rect class="hit" data-iso="${iso(p.d)}" x="${x(k) - w / 2}" y="0" width="${w}" height="${H - P}" fill="transparent" data-tip="<b>${fmt(p.v)} ${t.v}</b><span>${dd}</span><br><span>${fmt(p.v * 0.78)} ${t.uq} · ${fmt(p.v * 0.72)} ${t.qr}</span><br><span>${t.hint} →</span>"/><circle class="dot" cx="${x(k)}" cy="${y(p.v)}" r="5" fill="#86d3a3" stroke="#0f1211" stroke-width="2" opacity="0" pointer-events="none"/>`; }).join("")}</svg>`;
+  // Daily visits: smooth curve, full width with faded ends; drag across to read each day.
+  const W = Math.max(320, line.clientWidth || 900), H = 200, B = 22, max = Math.max(...cur.map((x) => x.v)) * 1.15;
+  const x = (k) => (k / (cur.length - 1)) * W, y = (v) => H - B - (v / max) * (H - B - 8);
+  const P2 = cur.map((p, k) => [x(k), y(p.v)]);
+  let path = `M${P2[0][0]},${P2[0][1]}`;
+  for (let k = 0; k < P2.length - 1; k++) { const a = P2[k - 1] || P2[k], b = P2[k], c = P2[k + 1], d = P2[k + 2] || c;
+    path += ` C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)},${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (d[0] - b[0]) / 6).toFixed(1)},${(c[1] - (d[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`; }
+  const ticks = [[0, "start"], [Math.floor(cur.length / 2), "middle"], [cur.length - 1, "end"]].map(([k, a]) => `<text class="axis" x="${x(k)}" y="${H - 4}" text-anchor="${a}">${cur[k].d.toLocaleDateString(t.loc, { day: "numeric", month: "short" })}</text>`).join("");
+  LD = { W, pts: P2, tips: cur.map((p) => `<b>${fmt(p.v)} ${t.v}</b><span>${p.d.toLocaleDateString(t.loc, { weekday: "long", day: "numeric", month: "long" })}</span><br><span>${fmt(p.v * 0.78)} ${t.uq} · ${fmt(p.v * 0.72)} ${t.qr}</span><br><span>${t.hint} →</span>`), isos: cur.map((p) => iso(p.d)), k: -1 };
+  line.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.visits}"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d3a3" stop-opacity=".4"/><stop offset="1" stop-color="#86d3a3" stop-opacity="0"/></linearGradient>
+    <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".06" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="edge"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask></defs>
+    ${[.25, .5, .75].map((f) => `<line x1="0" x2="${W}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="rgba(255,255,255,.07)"/>`).join("")}
+    <g mask="url(#edge)"><path d="${path} L${W},${H - B} L0,${H - B}Z" fill="url(#fill)"/><path d="${path}" fill="none" stroke="#86d3a3" stroke-width="2.5" stroke-linejoin="round"/></g>${ticks}
+    <g id="cursor" opacity="0"><line y1="0" y2="${H - B}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/><circle r="5.5" fill="#86d3a3" stroke="#0f1211" stroke-width="2"/></g></svg>`;
 
   // Hours 8h–24h.
   const hs = HS.slice(8), hm = Math.max(...hs), hsum = HS.reduce((a, b) => a + b, 0);
@@ -206,13 +214,11 @@ function draw() {
     return `<rect x="${k * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${h === hm ? "#86d3a3" : "rgba(156,163,160,.38)"}" data-tip="<b>${fmt(total * h / hsum)} ${t.v}</b><span>${t.between(k + 8, k + 9)}</span>"/>${k % 2 === 0 ? `<text class="axis" x="${k * 20 + 9}" y="138" text-anchor="middle">${k + 8}h</text>` : ""}`; }).join("")}</svg>`;
 
   // Weekday averages from the chosen range.
-  const WK = t.wd.map((_, k) => { const ds = cur.filter((p) => (p.d.getDay() + 6) % 7 === k); return ds.length ? ds.reduce((a, p) => a + p.v, 0) / ds.length : 0; }), wm = Math.max(...WK), sw = selWd ?? WK.indexOf(wm);
+  const WK = t.wd.map((_, k) => { const ds = cur.filter((p) => (p.d.getDay() + 6) % 7 === k); return ds.length ? ds.reduce((a, p) => a + p.v, 0) / ds.length : 0; }), wm = Math.max(...WK);
   days_el.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="${t.week}">${WK.map((w, k) => { const bh = (w / wm) * 110;
-    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#86d3a3" : "rgba(255,255,255,.18)"}" ${k === sw ? 'stroke="#fff" stroke-width="2"' : ""} data-tip="<b>${fmt(w)} ${t.v}</b><span>${t.avg(t.wdl[k])}</span>" data-wd="${k}"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${t.wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(w)}</text>`; }).join("")}</svg>`;
+    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#86d3a3" : "rgba(255,255,255,.18)"}" data-tip="<b>${fmt(w)} ${t.v}</b><span>${t.avg(t.wdl[k])}</span>"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${t.wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(w)}</text>`; }).join("")}</svg>`;
 
-  // The specific dates for the chosen weekday, and the busiest days.
-  wkdates.innerHTML = `<h3>${t.recent(t.wdl[sw])}</h3>` + cur.filter((p) => wdOf(p.d) === sw).reverse().map((p) => `<button class="chip" data-day="${iso(p.d)}">${p.d.toLocaleDateString(t.loc, { day: "numeric", month: "short" })}<b>${fmt(p.v)}</b></button>`).join("");
-  busiest.innerHTML = [...cur].sort((a, b) => b.v - a.v).slice(0, 7).map((p, k) => `<button data-day="${iso(p.d)}"><span class="rank">${k + 1}</span><span class="dd">${p.d.toLocaleDateString(t.loc, { weekday: "long", day: "numeric", month: "long" })}</span><b>${fmt(p.v)}</b><em>›</em></button>`).join("");
+  drawCal();
 
   // Visitor (phone) languages, named in the viewer's language.
   const names = new Intl.DisplayNames([t.loc], { type: "language" });
@@ -231,18 +237,51 @@ function draw() {
   split(srcBar, srcKeys, [[t.srcs[0], 72], [t.srcs[1], 19], [t.srcs[2], 9]]);
   split(langBar, langKeys, [[cap(names.of("en")), 100 - pt], [cap(names.of("pt")), pt]]);
 }
-// Tap or hover a bar or a day to see its numbers.
-const show = (el) => { const r = (el.classList.contains("hit") ? el.nextElementSibling : el).getBoundingClientRect(); tip.innerHTML = el.dataset.tip; tip.style.left = Math.min(innerWidth - 90, Math.max(90, r.left + r.width / 2)) + "px"; tip.style.top = r.top + "px"; tip.classList.add("on");
-  document.querySelectorAll(".dot.on, [data-tip].sel").forEach((d) => d.classList.remove("on", "sel")); if (el.classList.contains("hit")) el.nextElementSibling.classList.add("on"); else el.classList.add("sel"); };
-const hide = () => { tip.classList.remove("on"); document.querySelectorAll(".dot.on, [data-tip].sel").forEach((d) => d.classList.remove("on", "sel")); };
+// Month calendar; each day with data is shaded by visits and opens that day.
+const first = days[0].d, last = days[days.length - 1].d;
+function drawCal() {
+  const t = T[L], byIso = Object.fromEntries(days.map((p) => [iso(p.d), p.v])), vmax = Math.max(...days.map((p) => p.v)), vmin = Math.min(...days.map((p) => p.v));
+  if (!calM) calM = new Date(last.getFullYear(), last.getMonth(), 1);
+  const y0 = calM.getFullYear(), m0 = calM.getMonth(), n = new Date(y0, m0 + 1, 0).getDate(), lead = wdOf(calM);
+  mlbl.textContent = ((s) => s[0].toUpperCase() + s.slice(1))(calM.toLocaleDateString(t.loc, { month: "long", year: "numeric" }));
+  pm.disabled = y0 * 12 + m0 <= first.getFullYear() * 12 + first.getMonth();
+  nxm.disabled = y0 * 12 + m0 >= last.getFullYear() * 12 + last.getMonth();
+  let h = t.wd.map((d) => `<small>${d[0]}</small>`).join("") + "<span></span>".repeat(lead);
+  for (let dd = 1; dd <= n; dd++) { const d = new Date(y0, m0, dd), k = iso(d), v = byIso[k];
+    if (v == null) { h += `<i>${dd}</i>`; continue; }
+    const a = 0.12 + 0.78 * (v - vmin) / (vmax - vmin);
+    h += `<button data-day="${k}" class="${k === iso(last) ? "today" : ""}" style="background:rgba(134,211,163,${a.toFixed(2)});${a > .55 ? "color:#0f1211" : ""}" title="${fmt(v)} ${t.v}">${dd}</button>`; }
+  cal.innerHTML = h;
+}
+pm.onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); drawCal(); };
+nxm.onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); drawCal(); };
+
+// Drag (or hover) across the visits chart to read each day; tap the same day again to open it.
+const scrub = (e) => { const svg = line.querySelector("svg"), r = svg.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
+  const k = Math.max(0, Math.min(LD.pts.length - 1, Math.round(f * (LD.pts.length - 1)))), [px, py] = LD.pts[k], s = r.width / LD.W;
+  const c = svg.querySelector("#cursor"); c.setAttribute("opacity", 1); c.querySelector("line").setAttribute("x1", px); c.querySelector("line").setAttribute("x2", px);
+  c.querySelector("circle").setAttribute("cx", px); c.querySelector("circle").setAttribute("cy", py);
+  tip.innerHTML = LD.tips[k]; tip.style.left = Math.min(innerWidth - 100, Math.max(100, r.left + px * s)) + "px"; tip.style.top = (r.top + py * s) + "px"; tip.classList.add("on");
+  const same = k === LD.k; LD.k = k; return same; };
+let down = null;
+line.addEventListener("pointerdown", (e) => { if (!e.target.closest("svg")) return; down = { x: e.clientX, y: e.clientY, was: LD.k, moved: false }; scrub(e); LD.was = down.was; });
+line.addEventListener("pointermove", (e) => { if (!e.target.closest("svg") && !down) return;
+  if (down) { if (Math.abs(e.clientX - down.x) > 6) down.moved = true; if (Math.abs(e.clientY - down.y) > Math.abs(e.clientX - down.x) + 8 && !down.moved) return; scrub(e); }
+  else if (e.pointerType === "mouse") scrub(e); });
+line.addEventListener("pointerup", (e) => { if (down && !down.moved && down.was === LD.k) location.hash = "d=" + LD.isos[LD.k]; down = null; });
+line.addEventListener("pointercancel", () => { down = null; });
+line.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); });
+
+// Tap or hover a bar to see its numbers.
+const show = (el) => { const r = el.getBoundingClientRect(); tip.innerHTML = el.dataset.tip; tip.style.left = Math.min(innerWidth - 90, Math.max(90, r.left + r.width / 2)) + "px"; tip.style.top = r.top + "px"; tip.classList.add("on");
+  document.querySelectorAll("[data-tip].sel").forEach((d) => d.classList.remove("sel")); el.classList.add("sel"); };
+const hide = () => { tip.classList.remove("on"); document.querySelectorAll("[data-tip].sel").forEach((d) => d.classList.remove("sel")); const c = document.getElementById("cursor"); if (c) c.setAttribute("opacity", 0); if (LD) LD.k = -1; };
 document.addEventListener("pointerover", (e) => { const t = e.target.closest("[data-tip]"); if (t && e.pointerType === "mouse") show(t); });
 document.addEventListener("pointerout", (e) => { if (e.pointerType === "mouse" && e.target.closest("[data-tip]")) hide(); });
 document.addEventListener("click", (e) => {
   const d = e.target.closest("[data-day]"); if (d) { location.hash = "d=" + d.dataset.day; return; }
-  const wdB = e.target.closest("[data-wd]"); if (wdB) { selWd = +wdB.dataset.wd; draw(); return; }
-  const t = e.target.closest("[data-tip]");
-  if (t && t.classList.contains("hit") && t.nextElementSibling.classList.contains("on")) { location.hash = "d=" + t.dataset.iso; return; }
-  t ? show(t) : hide();
+  if (e.target.closest("#line, .mnav")) return;
+  const t = e.target.closest("[data-tip]"); t ? show(t) : hide();
 });
 addEventListener("scroll", hide, { passive: true });
 range_el.addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) { range = +b.dataset.r; draw(); } });
