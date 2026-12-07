@@ -5,32 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Menu Analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Demo analytics dashboard for a restaurant's digital menu. Liquid-glass cards over soft colour blobs.
    The numbers are generated from the restaurant name (?name=...) and are example data, labelled as such. */
-:root { --ink: #fff; --mute: rgba(255,255,255,.62); --glass: rgba(255,255,255,.09); --edge: rgba(255,255,255,.22); --a: #7cc4ff; --b: #ff8fb1; --c: #9dffc8; }
+:root { --ink: #fff; --mute: rgba(255,255,255,.62); --glass: rgba(255,255,255,.09); --edge: rgba(255,255,255,.22); --a: #818cf8; --b: #a78bfa; --c: #5eead4; }
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; }
-body { margin: 0; min-height: 100vh; background: #0b1020; color: var(--ink); font: 15px/1.45 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; min-height: 100vh; background: #0c0e14; color: var(--ink); font: 15px/1.45 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
-.bg i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; }
-.bg i:nth-child(1) { width: 380px; height: 380px; left: -120px; top: -80px; background: #3b6cff; }
-.bg i:nth-child(2) { width: 340px; height: 340px; right: -120px; top: 260px; background: #ff4f8b; }
-.bg i:nth-child(3) { width: 320px; height: 320px; left: 10%; bottom: -120px; background: #19c39a; }
+.bg i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .22; }
+.bg i:nth-child(1) { width: 380px; height: 380px; left: -120px; top: -80px; background: #6366f1; }
+.bg i:nth-child(2) { width: 340px; height: 340px; right: -120px; top: 260px; background: #8b5cf6; }
+.bg i:nth-child(3) { width: 320px; height: 320px; left: 10%; bottom: -120px; background: #14b8a6; }
 .wrap { max-width: 980px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 .glass { position: relative; border-radius: 24px; background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 1px solid var(--edge);
   backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 20px 50px -20px rgba(0,0,0,.6); }
 .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 0% 0%, rgba(255,255,255,.18), transparent 50%); }
 header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; }
 .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.av { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--a), var(--b)); color: #0b1020; }
+.av { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--a), var(--b)); color: #0c0e14; }
 .who b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who span { font-size: 12.5px; color: var(--mute); }
 .demo { flex: none; padding: 5px 10px; border-radius: 999px; background: rgba(255,200,80,.18); border: 1px solid rgba(255,200,80,.45); color: #ffd98a; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; }
 .range { display: flex; gap: 4px; margin: 16px 0 0; padding: 4px; border-radius: 16px; width: max-content; max-width: 100%; }
 .range button { padding: 8px 14px; border: 0; border-radius: 12px; background: none; font-weight: 600; color: var(--mute); cursor: pointer; }
-.range button[aria-pressed="true"] { background: rgba(255,255,255,.9); color: #0b1020; }
+.range button[aria-pressed="true"] { background: rgba(255,255,255,.9); color: #0c0e14; }
 .grid { display: grid; gap: 12px; margin-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .span2 { grid-column: span 2; } .span4 { grid-column: span 4; } }
 @media (max-width: 759px) { .span2, .span4 { grid-column: span 2; } }
@@ -49,7 +50,7 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .bar .t span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .bar .t i { display: block; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--a), var(--b)); }
 .bar b { font-variant-numeric: tabular-nums; font-size: 13px; }
-.flag { font-size: 20px; line-height: 1; }
+.flag { width: 24px; height: 18px; border-radius: 4px; background-size: cover; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
 .rank { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,255,255,.12); font-size: 12px; font-weight: 800; }
 .split { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 6px 0 10px; }
 .split i:nth-child(1) { background: var(--a); } .split i:nth-child(2) { background: var(--b); } .split i:nth-child(3) { background: var(--c); }
@@ -58,7 +59,7 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .keys i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .value { display: grid; gap: 10px; }
 .value div { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
-.value div::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(157,255,200,.18); color: var(--c); font-size: 12px; font-weight: 800; }
+.value div::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(94,234,212,.15); color: var(--c); font-size: 12px; font-weight: 800; }
 footer { margin-top: 18px; font-size: 12px; color: var(--mute); text-align: center; }
 @media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: #1b2236; } }
 </style>
@@ -99,7 +100,7 @@ const fmt = (n) => new Intl.NumberFormat("pt-PT").format(Math.round(n));
 const base = 70 + rnd() * 90;                      // typical daily visits
 const HOURS = [0,0,0,0,0,0,0,.05,.2,.35,.4,.45,.9,1,.7,.35,.25,.3,.55,.95,1,.8,.45,.15];
 const WEEK = [.95, .75, .72, .78, .85, 1.1, 1.2];  // Mon..Sun
-const COUNTRIES = [["🇵🇹","Portugal",.31],["🇬🇧","Reino Unido",.24],["🇩🇪","Alemanha",.11],["🇫🇷","França",.08],["🇳🇱","Países Baixos",.07],["🇪🇸","Espanha",.06],["🇮🇪","Irlanda",.05],["🇺🇸","EUA",.03]];
+const COUNTRIES = [["pt","Portugal",.31],["gb","Reino Unido",.24],["de","Alemanha",.11],["fr","França",.08],["nl","Países Baixos",.07],["es","Espanha",.06],["ie","Irlanda",.05],["us","EUA",.03]];
 const DISHES = ["Bife com Batatas Fritas", "Esparguete com Camarão", "Salmão Grelhado", "Cheeseburger Clássico", "Margherita", "Mojito"];
 const days = Array.from({ length: 90 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (89 - k)); const w = (d.getDay() + 6) % 7;
   return { d, v: base * WEEK[w] * (0.8 + rnd() * 0.4) * (0.85 + k / 90 * 0.3) }; });
@@ -126,24 +127,24 @@ function draw() {
   const x = (k) => P + (k / (cur.length - 1)) * (W - P * 2), y = (v) => H - P - (v / max) * (H - P * 2);
   const pts = cur.map((p, k) => `${x(k).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
   const ticks = [0, Math.floor(cur.length / 2), cur.length - 1].map((k) => `<text class="axis" x="${x(k)}" y="${H - 4}" text-anchor="middle">${cur[k].d.toLocaleDateString("pt-PT", { day: "numeric", month: "short" })}</text>`).join("");
-  line.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Visitas por dia"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff" stop-opacity=".45"/><stop offset="1" stop-color="#7cc4ff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="stroke" x1="0" x2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#ff8fb1"/></linearGradient></defs>
+  line.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Visitas por dia"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#818cf8" stop-opacity=".45"/><stop offset="1" stop-color="#818cf8" stop-opacity="0"/></linearGradient>
+    <linearGradient id="stroke" x1="0" x2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
     ${[.25, .5, .75].map((f) => `<line x1="${P}" x2="${W - P}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="rgba(255,255,255,.08)"/>`).join("")}
     <polygon points="${x(0)},${H - P} ${pts} ${x(cur.length - 1)},${H - P}" fill="url(#fill)"/><polyline points="${pts}" fill="none" stroke="url(#stroke)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${ticks}</svg>`;
 
   // Hours: bars 8h–24h.
   const hs = HOURS.map((h) => h * (0.9 + rnd() * 0.2)).slice(8), hm = Math.max(...hs);
   hours.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="Visitas por hora">${hs.map((h, k) => { const bh = (h / hm) * 110, top = h === hm;
-    return `<rect x="${k * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${top ? "#ff8fb1" : "rgba(124,196,255,.75)"}"/>${k % 2 === 0 ? `<text class="axis" x="${k * 20 + 9}" y="138" text-anchor="middle">${k + 8}h</text>` : ""}`; }).join("")}</svg>`;
+    return `<rect x="${k * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${top ? "#a78bfa" : "rgba(129,140,248,.7)"}"/>${k % 2 === 0 ? `<text class="axis" x="${k * 20 + 9}" y="138" text-anchor="middle">${k + 8}h</text>` : ""}`; }).join("")}</svg>`;
 
   // Days of week.
   const wd = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], wm = Math.max(...WEEK);
   days_el.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="Visitas por dia da semana">${WEEK.map((w, k) => { const bh = (w / wm) * 110;
-    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#9dffc8" : "rgba(255,255,255,.28)"}"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(base * w)}</text>`; }).join("")}</svg>`;
+    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#5eead4" : "rgba(255,255,255,.28)"}"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(base * w)}</text>`; }).join("")}</svg>`;
 
   // Countries.
   const cs = countryMix.reduce((s, c) => s + c[2], 0), cmax = Math.max(...countryMix.map((c) => c[2]));
-  countries.innerHTML = [...countryMix].sort((a, b) => b[2] - a[2]).map(([f, n, p]) => `<div class="bar"><span class="flag">${f}</span><span class="t"><span>${n}</span><i style="width:${(p / cmax) * 100}%"></i></span><b>${Math.round((p / cs) * 100)}%</b></div>`).join("");
+  countries.innerHTML = [...countryMix].sort((a, b) => b[2] - a[2]).map(([f, n, p]) => `<div class="bar"><span class="flag fi fi-${f}"></span><span class="t"><span>${n}</span><i style="width:${(p / cmax) * 100}%"></i></span><b>${Math.round((p / cs) * 100)}%</b></div>`).join("");
 
   // Dishes.
   const ds = DISHES.map((n, k) => [n, dishW[k] * dishClicks / 9]).sort((a, b) => b[1] - a[1]), dmax = ds[0][1];
@@ -151,7 +152,7 @@ function draw() {
 
   // Source and language splits.
   const split = (bar, keys, parts) => { bar.innerHTML = parts.map(([, p]) => `<i style="width:${p}%"></i>`).join("");
-    keys.innerHTML = parts.map(([l, p], k) => `<span><i style="background:${["#7cc4ff", "#ff8fb1", "#9dffc8"][k]}"></i>${l} <b>${p}%</b></span>`).join(""); };
+    keys.innerHTML = parts.map(([l, p], k) => `<span><i style="background:${["#818cf8", "#a78bfa", "#5eead4"][k]}"></i>${l} <b>${p}%</b></span>`).join(""); };
   const pt = Math.round(countryMix.find((c) => c[1] === "Portugal")[2] / cs * 100) + 6;
   split(srcBar, srcKeys, [["QR na mesa", 72], ["Google / Maps", 19], ["Instagram", 9]]);
   split(langBar, langKeys, [["Inglês", 100 - pt], ["Português", pt]]);
