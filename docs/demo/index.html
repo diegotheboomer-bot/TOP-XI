@@ -7,29 +7,38 @@
 <title>Demo</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* One link for showing clients: the menu, its analytics and the restaurant map, switched from a bar at the bottom. */
+/* One link for showing clients: the menu, its analytics and the restaurant map, switched from a round button at the bottom right. */
 :root { --a: #2ecf7a; --bg: #070a09; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg); font: 14px "Inter", system-ui, sans-serif; overflow: hidden; }
-iframe { position: fixed; inset: 0 0 calc(72px + env(safe-area-inset-bottom)); width: 100%; height: calc(100% - 72px - env(safe-area-inset-bottom)); border: 0; background: var(--bg); display: none; }
+iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); display: none; }
 iframe.on { display: block; }
-nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(72px + env(safe-area-inset-bottom)); padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-  display: flex; justify-content: center; background: var(--bg); border-top: 1px solid rgba(255,255,255,.08); }
-.seg { display: flex; gap: 4px; width: 100%; max-width: 420px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); }
-.seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 12px; background: none; color: rgba(255,255,255,.6); font: inherit; font-weight: 700; cursor: pointer; user-select: none; }
-.seg button svg { width: 18px; height: 18px; }
-.seg button[aria-pressed="true"] { background: var(--a); color: #04140b; }
+.fab { position: fixed; z-index: 60; right: max(16px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.fab > button { width: 54px; height: 54px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(12,16,14,.82); color: #fff; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 12px 30px -8px rgba(0,0,0,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.fab > button svg { width: 22px; height: 22px; transition: transform .2s; }
+.fab.open > button svg { transform: rotate(45deg); }
+.opts { pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.opts button { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(12,16,14,.88); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 10px 24px -8px rgba(0,0,0,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  opacity: 0; transform: translateY(10px) scale(.95); pointer-events: none; transition: opacity .18s, transform .18s; }
+.opts button svg { width: 17px; height: 17px; }
+.opts button[aria-pressed="true"] { background: var(--a); color: #04140b; }
+.fab.open .opts button { opacity: 1; transform: none; pointer-events: auto; }
+.fab.open .opts button:nth-child(2) { transition-delay: .03s; } .fab.open .opts button:nth-child(1) { transition-delay: .06s; }
+.scrim { position: fixed; inset: 0; z-index: 59; display: none; }
+.fab.open + .scrim { display: block; }
 </style>
 </head>
 <body>
 <iframe id="menu" title="Menu"></iframe>
 <iframe id="stats" title="Analytics"></iframe>
 <iframe id="map" title="Mapa"></iframe>
-<nav><div class="seg">
+<div class="fab" id="fab"><div class="opts">
   <button data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</button>
   <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Analytics</button>
   <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Mapa</button>
-</div></nav>
+</div><button id="fabBtn" aria-label="Mudar de vista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="scrim" id="scrim"></div>
 <script>
 // Each view loads the first time it is opened and keeps its place after that. #menu, #stats or #map picks the view.
 const SRC = { menu: "../", stats: "../analytics/?name=" + encodeURIComponent("Sweet & Salt"), map: "../tracker/" };
@@ -41,7 +50,10 @@ function open(v) {
   document.querySelectorAll("[data-v]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
   history.replaceState(null, "", "#" + v);
 }
-document.querySelector(".seg").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) open(b.dataset.v); });
+const fab = document.getElementById("fab"), toggle = (on) => fab.classList.toggle("open", on);
+fabBtn.onclick = () => toggle(!fab.classList.contains("open"));
+scrim.onclick = () => toggle(false);
+fab.querySelector(".opts").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { open(b.dataset.v); toggle(false); } });
 open(location.hash.slice(1));
 </script>
 </body>
