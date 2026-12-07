@@ -28,6 +28,8 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .av { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--a), var(--b)); color: #0f1211; }
 .who b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who span { font-size: 12.5px; color: var(--mute); }
+.lang { flex: none; height: 30px; min-width: 40px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 999px; background: rgba(255,255,255,.08); font-size: 12px; font-weight: 700; cursor: pointer; }
+.tools { display: flex; gap: 8px; align-items: center; }
 .demo { flex: none; padding: 5px 10px; border-radius: 999px; background: rgba(255,200,80,.18); border: 1px solid rgba(255,200,80,.45); color: #ffd98a; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; }
 .range { display: flex; gap: 4px; margin: 16px 0 0; padding: 4px; border-radius: 16px; width: max-content; max-width: 100%; }
 .range button { padding: 8px 14px; border: 0; border-radius: 12px; background: none; font-weight: 600; color: var(--mute); cursor: pointer; }
@@ -75,103 +77,122 @@ footer { margin-top: 18px; font-size: 12px; color: var(--mute); text-align: cent
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap">
-  <header class="glass"><div class="who"><span class="av" id="av"></span><div><b id="nm"></b><span>Menu digital · Estatísticas</span></div></div><span class="demo">DEMO DATA</span></header>
+  <header class="glass"><div class="who"><span class="av" id="av"></span><div><b id="nm"></b><span data-t="sub"></span></div></div><div class="tools"><button class="lang" id="langBtn"></button><span class="demo">DEMO</span></div></header>
   <nav class="range glass" id="range"></nav>
   <div class="grid" id="kpis"></div>
   <div class="grid">
-    <section class="card glass span4"><h2>Visitas ao menu</h2><p class="s">Por dia · toque num dia para ver os números</p><div id="line"></div></section>
-    <section class="card glass span2"><h2>Horas de maior movimento</h2><p class="s">Quando os clientes abrem o menu · toque numa barra</p><div id="hours"></div></section>
-    <section class="card glass span2"><h2>Dias da semana</h2><p class="s">Média de visitas no período escolhido</p><div id="days"></div></section>
-    <section class="card glass span2"><h2>Países</h2><p class="s">De onde são os visitantes</p><div class="bars" id="countries"></div></section>
-    <section class="card glass span2"><h2>Pratos mais vistos</h2><p class="s">Cliques nos pratos do menu</p><div class="bars" id="dishes"></div></section>
-    <section class="card glass span2"><h2>Como chegam</h2><div class="split" id="srcBar"></div><div class="keys" id="srcKeys"></div>
-      <h2 style="margin-top:18px">Idioma do menu</h2><div class="split" id="langBar"></div><div class="keys" id="langKeys"></div></section>
-    <section class="card glass span2"><h2>O que isto lhe dá</h2><p class="s">Incluído na subscrição mensal</p><div class="value">
-      <div>Sabe quantas pessoas vêem o menu e a que horas, para planear a equipa.</div>
-      <div>Vê que pratos chamam a atenção e pode destacá-los ou ajustar preços.</div>
-      <div>Sabe de que países vêm os clientes e em que língua lêem.</div>
-      <div>Alterações ao menu feitas por mim, sempre que precisar.</div></div></section>
+    <section class="card glass span4"><h2 data-t="visits"></h2><p class="s" data-t="visitsSub"></p><div id="line"></div></section>
+    <section class="card glass span2"><h2 data-t="hours"></h2><p class="s" data-t="hoursSub"></p><div id="hours"></div></section>
+    <section class="card glass span2"><h2 data-t="week"></h2><p class="s" data-t="weekSub"></p><div id="days"></div></section>
+    <section class="card glass span2"><h2 data-t="langs"></h2><p class="s" data-t="langsSub"></p><div class="bars" id="langs"></div></section>
+    <section class="card glass span2"><h2 data-t="dishes"></h2><p class="s" data-t="dishesSub"></p><div class="bars" id="dishes"></div></section>
+    <section class="card glass span2"><h2 data-t="src"></h2><div class="split" id="srcBar"></div><div class="keys" id="srcKeys"></div>
+      <h2 style="margin-top:18px" data-t="menuLang"></h2><div class="split" id="langBar"></div><div class="keys" id="langKeys"></div></section>
+    <section class="card glass span2"><h2 data-t="value"></h2><p class="s" data-t="valueSub"></p><div class="value" id="value"></div></section>
   </div>
   <div class="tip" id="tip"></div>
-  <footer>Dados de exemplo para demonstração. Com um cliente ativo, estes números vêm das visitas reais ao menu.</footer>
+  <footer data-t="foot"></footer>
 </div>
 <script>
+// Text in Portuguese or English, following the phone's language (?lang=pt|en overrides; the button switches).
+const T = {
+  pt: { sub: "Menu digital · Estatísticas", d: "dias", visits: "Visitas ao menu", visitsSub: "Por dia · toque num dia para ver os números", hours: "Horas de maior movimento", hoursSub: "Quando os clientes abrem o menu · toque numa barra",
+    week: "Dias da semana", weekSub: "Média de visitas no período escolhido", langs: "Língua dos visitantes", langsSub: "Língua do telemóvel de quem abre o menu", dishes: "Pratos mais vistos", dishesSub: "Toques nos pratos do menu",
+    src: "Como chegam", menuLang: "Idioma escolhido no menu", value: "O que isto lhe dá", valueSub: "Incluído na subscrição mensal",
+    vals: ["Sabe quantas pessoas vêem o menu e a que horas, para planear a equipa.", "Vê que pratos chamam a atenção e pode destacá-los ou ajustar preços.", "Sabe que línguas falam os clientes, para o menu e para a equipa.", "Alterações ao menu feitas por mim, sempre que precisar."],
+    foot: "Dados de exemplo para demonstração. Com um cliente ativo, estes números vêm das visitas reais ao menu.",
+    k: [["Visitas ao menu", "vs período anterior"], ["Visitantes únicos", "pessoas diferentes"], ["Pratos abertos", "toques em pratos"], ["Scans do QR", "pessoas na mesa"]],
+    v: "visitas", uq: "únicos", qr: "pelo QR", between: (a, b) => `entre as ${a}h e as ${b}h`, avg: (d) => `em média à ${d}`,
+    wd: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], wdl: ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"],
+    srcs: ["QR na mesa", "Google / Maps", "Instagram"], loc: "pt-PT", other: "Inglês" },
+  en: { sub: "Digital menu · Analytics", d: "days", visits: "Menu visits", visitsSub: "Per day · tap a day to see the numbers", hours: "Busiest hours", hoursSub: "When guests open the menu · tap a bar",
+    week: "Days of the week", weekSub: "Average visits in the chosen period", langs: "Visitor languages", langsSub: "The phone language of people opening the menu", dishes: "Most viewed dishes", dishesSub: "Taps on dishes in the menu",
+    src: "How they arrive", menuLang: "Language chosen in the menu", value: "What you get", valueSub: "Included in the monthly plan",
+    vals: ["See how many people view the menu and when, to plan your staff.", "See which dishes get attention, so you can feature them or adjust prices.", "Know which languages your guests speak, for the menu and your team.", "Menu changes done by me, whenever you need."],
+    foot: "Example data for demonstration. For an active client these numbers come from real menu visits.",
+    k: [["Menu visits", "vs previous period"], ["Unique visitors", "different people"], ["Dishes opened", "taps on dishes"], ["QR scans", "people at the table"]],
+    v: "visits", uq: "unique", qr: "via QR", between: (a, b) => `between ${a}:00 and ${b}:00`, avg: (d) => `on an average ${d}`,
+    wd: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wdl: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    srcs: ["QR on the table", "Google / Maps", "Instagram"], loc: "en-GB" },
+};
+const q = new URLSearchParams(location.search);
+let L = q.get("lang") || ((navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en");
+if (!T[L]) L = "en";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const NAME = (new URLSearchParams(location.search).get("name") || "O Seu Restaurante").trim().slice(0, 60);
-nm.textContent = NAME; document.title = NAME + " · Analytics";
-av.textContent = NAME.split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const NAME = (q.get("name") || "").trim().slice(0, 60);
+const fmt = (n) => new Intl.NumberFormat(T[L].loc).format(Math.round(n));
 
 // Seeded random so each restaurant name always shows the same demo numbers.
-let seed = [...NAME].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+let seed = [...(NAME || "demo")].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-const fmt = (n) => new Intl.NumberFormat("pt-PT").format(Math.round(n));
-
-const base = 70 + rnd() * 90;                      // typical daily visits
+const base = 70 + rnd() * 90;
 const HOURS = [0,0,0,0,0,0,0,.05,.2,.35,.4,.45,.9,1,.7,.35,.25,.3,.55,.95,1,.8,.45,.15];
-const WEEK = [.95, .75, .72, .78, .85, 1.1, 1.2];  // Mon..Sun
-const COUNTRIES = [["pt","Portugal",.31],["gb","Reino Unido",.24],["de","Alemanha",.11],["fr","França",.08],["nl","Países Baixos",.07],["es","Espanha",.06],["ie","Irlanda",.05],["us","EUA",.03]];
-const DISHES = ["Bife com Batatas Fritas", "Esparguete com Camarão", "Salmão Grelhado", "Cheeseburger Clássico", "Margherita", "Mojito"];
+const WEEK = [.95, .75, .72, .78, .85, 1.1, 1.2];
+// Phone languages typical for a beach area in the Algarve; flag shows the usual country for each.
+const LANGS = [["en", "gb", .38], ["pt", "pt", .27], ["de", "de", .1], ["fr", "fr", .08], ["nl", "nl", .07], ["es", "es", .05], ["it", "it", .03], ["pl", "pl", .02]];
+const DISHES = { pt: ["Bife com Batatas Fritas", "Esparguete com Camarão", "Salmão Grelhado", "Cheeseburger Clássico", "Margherita", "Mojito"], en: ["Steak & Fries", "Shrimp Spaghetti", "Grilled Salmon", "Classic Cheeseburger", "Margherita", "Mojito"] };
 const days = Array.from({ length: 90 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (89 - k)); const w = (d.getDay() + 6) % 7;
   return { d, v: base * WEEK[w] * (0.8 + rnd() * 0.4) * (0.85 + k / 90 * 0.3) }; });
-const countryMix = COUNTRIES.map(([f, n, p]) => [f, n, p * (0.8 + rnd() * 0.4)]);
-const dishW = DISHES.map(() => 0.5 + rnd());
+const langMix = LANGS.map(([c, f, p]) => [c, f, p * (0.8 + rnd() * 0.4)]);
+const dishW = DISHES.pt.map(() => 0.5 + rnd());
 const HS = HOURS.map((h) => h * (0.9 + rnd() * 0.2));
 
 let range = 30;
-range_el = document.getElementById("range");
+const range_el = document.getElementById("range"), days_el = document.getElementById("days");
 function draw() {
-  range_el.innerHTML = [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"]].map(([n, l]) => `<button data-r="${n}" aria-pressed="${n === range}">${l}</button>`).join("");
+  const t = T[L], name = NAME || (L === "pt" ? "O Seu Restaurante" : "Your Restaurant");
+  document.documentElement.lang = L; nm.textContent = name; document.title = name + " · Analytics";
+  av.textContent = name.split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  langBtn.textContent = L === "pt" ? "EN" : "PT";
+  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t[el.dataset.t]));
+  value.innerHTML = t.vals.map((v) => `<div>${v}</div>`).join("");
+  range_el.innerHTML = [7, 30, 90].map((n) => `<button data-r="${n}" aria-pressed="${n === range}">${n} ${t.d}</button>`).join("");
+
   const cur = days.slice(-range), prev = days.slice(-2 * Math.min(range, 45), -Math.min(range, 45));
   const total = cur.reduce((s, x) => s + x.v, 0), prevTotal = prev.reduce((s, x) => s + x.v, 0) * (range / Math.min(range, 45));
-  const growth = prevTotal ? (total / prevTotal - 1) * 100 : 0;
-  const unique = total * 0.78, dishClicks = total * 1.9, secs = 95 + rnd() * 0;
-  kpis.innerHTML = [
-    ["Visitas ao menu", fmt(total), `${growth >= 0 ? "▲" : "▼"} ${Math.abs(growth).toFixed(0)}% vs período anterior`],
-    ["Visitantes únicos", fmt(unique), "pessoas diferentes"],
-    ["Pratos abertos", fmt(dishClicks), "toques em pratos"],
-    ["Scans do QR", fmt(total * 0.72), "pessoas na mesa"],
-  ].map(([l, v, s]) => `<div class="kpi glass"><span>${l}</span><b>${v}</b><em>${s}</em></div>`).join("");
+  const growth = prevTotal ? (total / prevTotal - 1) * 100 : 0, dishClicks = total * 1.9;
+  kpis.innerHTML = [[fmt(total), `${growth >= 0 ? "▲" : "▼"} ${Math.abs(growth).toFixed(0)}% ${t.k[0][1]}`], [fmt(total * 0.78), t.k[1][1]], [fmt(dishClicks), t.k[2][1]], [fmt(total * 0.72), t.k[3][1]]]
+    .map(([v, s], k) => `<div class="kpi glass"><span>${t.k[k][0]}</span><b>${v}</b><em>${s}</em></div>`).join("");
 
-  // Line chart of daily visits.
+  // Daily visits; each day can be tapped.
   const W = Math.max(320, line.clientWidth || 900), H = 200, P = 22, max = Math.max(...cur.map((x) => x.v)) * 1.1;
   const x = (k) => P + (k / (cur.length - 1)) * (W - P * 2), y = (v) => H - P - (v / max) * (H - P * 2);
   const pts = cur.map((p, k) => `${x(k).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
-  const ticks = [0, Math.floor(cur.length / 2), cur.length - 1].map((k) => `<text class="axis" x="${x(k)}" y="${H - 4}" text-anchor="middle">${cur[k].d.toLocaleDateString("pt-PT", { day: "numeric", month: "short" })}</text>`).join("");
-  line.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Visitas por dia"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d3a3" stop-opacity=".45"/><stop offset="1" stop-color="#86d3a3" stop-opacity="0"/></linearGradient>
+  const ticks = [0, Math.floor(cur.length / 2), cur.length - 1].map((k) => `<text class="axis" x="${x(k)}" y="${H - 4}" text-anchor="middle">${cur[k].d.toLocaleDateString(t.loc, { day: "numeric", month: "short" })}</text>`).join("");
+  line.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.visits}"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d3a3" stop-opacity=".45"/><stop offset="1" stop-color="#86d3a3" stop-opacity="0"/></linearGradient>
     <linearGradient id="stroke" x1="0" x2="1"><stop offset="0" stop-color="#86d3a3"/><stop offset="1" stop-color="#4f9d78"/></linearGradient></defs>
     ${[.25, .5, .75].map((f) => `<line x1="${P}" x2="${W - P}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="rgba(255,255,255,.08)"/>`).join("")}
     <polygon points="${x(0)},${H - P} ${pts} ${x(cur.length - 1)},${H - P}" fill="url(#fill)"/><polyline points="${pts}" fill="none" stroke="url(#stroke)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${ticks}
-    ${cur.map((p, k) => { const w = (W - P * 2) / cur.length, dd = p.d.toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long" });
-      return `<rect class="hit" x="${x(k) - w / 2}" y="0" width="${w}" height="${H - P}" fill="transparent" data-tip="<b>${fmt(p.v)} visitas</b><span>${dd}</span><br><span>${fmt(p.v * 0.78)} únicos · ${fmt(p.v * 0.72)} pelo QR</span>"/><circle class="dot" cx="${x(k)}" cy="${y(p.v)}" r="5" fill="#86d3a3" stroke="#0f1211" stroke-width="2" opacity="0" pointer-events="none"/>`; }).join("")}</svg>`;
+    ${cur.map((p, k) => { const w = (W - P * 2) / cur.length, dd = p.d.toLocaleDateString(t.loc, { weekday: "long", day: "numeric", month: "long" });
+      return `<rect class="hit" x="${x(k) - w / 2}" y="0" width="${w}" height="${H - P}" fill="transparent" data-tip="<b>${fmt(p.v)} ${t.v}</b><span>${dd}</span><br><span>${fmt(p.v * 0.78)} ${t.uq} · ${fmt(p.v * 0.72)} ${t.qr}</span>"/><circle class="dot" cx="${x(k)}" cy="${y(p.v)}" r="5" fill="#86d3a3" stroke="#0f1211" stroke-width="2" opacity="0" pointer-events="none"/>`; }).join("")}</svg>`;
 
-  // Hours: bars 8h–24h.
+  // Hours 8h–24h.
   const hs = HS.slice(8), hm = Math.max(...hs), hsum = HS.reduce((a, b) => a + b, 0);
-  hours.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="Visitas por hora">${hs.map((h, k) => { const bh = (h / hm) * 110, top = h === hm;
-    return `<rect x="${k * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${top ? "#86d3a3" : "rgba(156,163,160,.38)"}" data-tip="<b>${fmt(total * h / hsum)} visitas</b><span>entre as ${k + 8}h e as ${k + 9}h</span>"/>${k % 2 === 0 ? `<text class="axis" x="${k * 20 + 9}" y="138" text-anchor="middle">${k + 8}h</text>` : ""}`; }).join("")}</svg>`;
+  hours.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="${t.hours}">${hs.map((h, k) => { const bh = (h / hm) * 110;
+    return `<rect x="${k * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${h === hm ? "#86d3a3" : "rgba(156,163,160,.38)"}" data-tip="<b>${fmt(total * h / hsum)} ${t.v}</b><span>${t.between(k + 8, k + 9)}</span>"/>${k % 2 === 0 ? `<text class="axis" x="${k * 20 + 9}" y="138" text-anchor="middle">${k + 8}h</text>` : ""}`; }).join("")}</svg>`;
 
-  // Days of week.
-  const wd = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], wdl = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
-  const WK = wd.map((_, k) => { const ds = cur.filter((p) => (p.d.getDay() + 6) % 7 === k); return ds.length ? ds.reduce((a, p) => a + p.v, 0) / ds.length : 0; });
-  const wm = Math.max(...WK);
-  days_el.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="Visitas por dia da semana">${WK.map((w, k) => { const bh = (w / wm) * 110;
-    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#86d3a3" : "rgba(255,255,255,.18)"}" data-tip="<b>${fmt(w)} visitas</b><span>em média à ${wdl[k]}</span>"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(w)}</text>`; }).join("")}</svg>`;
+  // Weekday averages from the chosen range.
+  const WK = t.wd.map((_, k) => { const ds = cur.filter((p) => (p.d.getDay() + 6) % 7 === k); return ds.length ? ds.reduce((a, p) => a + p.v, 0) / ds.length : 0; }), wm = Math.max(...WK);
+  days_el.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="${t.week}">${WK.map((w, k) => { const bh = (w / wm) * 110;
+    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#86d3a3" : "rgba(255,255,255,.18)"}" data-tip="<b>${fmt(w)} ${t.v}</b><span>${t.avg(t.wdl[k])}</span>"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${t.wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(w)}</text>`; }).join("")}</svg>`;
 
-  // Countries.
-  const cs = countryMix.reduce((s, c) => s + c[2], 0), cmax = Math.max(...countryMix.map((c) => c[2]));
-  countries.innerHTML = [...countryMix].sort((a, b) => b[2] - a[2]).map(([f, n, p]) => `<div class="bar"><span class="flag fi fi-${f}"></span><span class="t"><span>${n}</span><i style="width:${(p / cmax) * 100}%"></i></span><b>${Math.round((p / cs) * 100)}%</b></div>`).join("");
+  // Visitor (phone) languages, named in the viewer's language.
+  const names = new Intl.DisplayNames([t.loc], { type: "language" });
+  const ls = langMix.reduce((s, c) => s + c[2], 0), lmax = Math.max(...langMix.map((c) => c[2]));
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  langs.innerHTML = [...langMix].sort((a, b) => b[2] - a[2]).map(([c, f, p]) => `<div class="bar"><span class="flag fi fi-${f}"></span><span class="t"><span>${cap(names.of(c))}</span><i style="width:${(p / lmax) * 100}%"></i></span><b>${Math.round((p / ls) * 100)}%</b></div>`).join("");
 
   // Dishes.
-  const ds = DISHES.map((n, k) => [n, dishW[k] * dishClicks / 9]).sort((a, b) => b[1] - a[1]), dmax = ds[0][1];
+  const dl = DISHES[L], ds = dl.map((n, k) => [n, dishW[k] * dishClicks / 9]).sort((a, b) => b[1] - a[1]), dmax = ds[0][1];
   dishes.innerHTML = ds.map(([n, v], k) => `<div class="bar"><span class="rank">${k + 1}</span><span class="t"><span>${esc(n)}</span><i style="width:${(v / dmax) * 100}%"></i></span><b>${fmt(v)}</b></div>`).join("");
 
-  // Source and language splits.
+  // How they arrive, and the language picked in the menu (non-Portuguese phones mostly switch to English).
   const split = (bar, keys, parts) => { bar.innerHTML = parts.map(([, p]) => `<i style="width:${p}%"></i>`).join("");
     keys.innerHTML = parts.map(([l, p], k) => `<span><i style="background:${["#86d3a3", "#4f9d78", "#9ca3a0"][k]}"></i>${l} <b>${p}%</b></span>`).join(""); };
-  const pt = Math.round(countryMix.find((c) => c[1] === "Portugal")[2] / cs * 100) + 6;
-  split(srcBar, srcKeys, [["QR na mesa", 72], ["Google / Maps", 19], ["Instagram", 9]]);
-  split(langBar, langKeys, [["Inglês", 100 - pt], ["Português", pt]]);
+  const pt = Math.round(langMix.find((c) => c[0] === "pt")[2] / ls * 100) + 4;
+  split(srcBar, srcKeys, [[t.srcs[0], 72], [t.srcs[1], 19], [t.srcs[2], 9]]);
+  split(langBar, langKeys, [[cap(names.of("en")), 100 - pt], [cap(names.of("pt")), pt]]);
 }
-const days_el = document.getElementById("days");
 // Tap or hover a bar or a day to see its numbers.
 const show = (el) => { const r = (el.classList.contains("hit") ? el.nextElementSibling : el).getBoundingClientRect(); tip.innerHTML = el.dataset.tip; tip.style.left = Math.min(innerWidth - 90, Math.max(90, r.left + r.width / 2)) + "px"; tip.style.top = r.top + "px"; tip.classList.add("on");
   document.querySelectorAll(".dot.on, [data-tip].sel").forEach((d) => d.classList.remove("on", "sel")); if (el.classList.contains("hit")) el.nextElementSibling.classList.add("on"); else el.classList.add("sel"); };
@@ -181,6 +202,7 @@ document.addEventListener("pointerout", (e) => { if (e.pointerType === "mouse" &
 document.addEventListener("click", (e) => { const t = e.target.closest("[data-tip]"); t ? show(t) : hide(); });
 addEventListener("scroll", hide, { passive: true });
 range_el.addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) { range = +b.dataset.r; draw(); } });
+langBtn.addEventListener("click", () => { L = L === "pt" ? "en" : "pt"; hide(); draw(); });
 draw();
 </script>
 </body>
