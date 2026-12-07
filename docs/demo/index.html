@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a09">
+<title>Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* One link for showing clients: the menu, its analytics and the restaurant map, switched from a bar at the bottom. */
+:root { --a: #2ecf7a; --bg: #070a09; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); font: 14px "Inter", system-ui, sans-serif; overflow: hidden; }
+iframe { position: fixed; inset: 0 0 calc(72px + env(safe-area-inset-bottom)); width: 100%; height: calc(100% - 72px - env(safe-area-inset-bottom)); border: 0; background: var(--bg); display: none; }
+iframe.on { display: block; }
+nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(72px + env(safe-area-inset-bottom)); padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  display: flex; justify-content: center; background: var(--bg); border-top: 1px solid rgba(255,255,255,.08); }
+.seg { display: flex; gap: 4px; width: 100%; max-width: 420px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); }
+.seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 12px; background: none; color: rgba(255,255,255,.6); font: inherit; font-weight: 700; cursor: pointer; user-select: none; }
+.seg button svg { width: 18px; height: 18px; }
+.seg button[aria-pressed="true"] { background: var(--a); color: #04140b; }
+</style>
+</head>
+<body>
+<iframe id="menu" title="Menu"></iframe>
+<iframe id="stats" title="Analytics"></iframe>
+<iframe id="map" title="Mapa"></iframe>
+<nav><div class="seg">
+  <button data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Analytics</button>
+  <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Mapa</button>
+</div></nav>
+<script>
+// Each view loads the first time it is opened and keeps its place after that. #menu, #stats or #map picks the view.
+const SRC = { menu: "../", stats: "../analytics/?name=" + encodeURIComponent("Sweet & Salt"), map: "../tracker/" };
+function open(v) {
+  if (!SRC[v]) v = "menu";
+  const f = document.getElementById(v);
+  if (!f.src) f.src = SRC[v];
+  document.querySelectorAll("iframe").forEach((x) => x.classList.toggle("on", x === f));
+  document.querySelectorAll("[data-v]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+  history.replaceState(null, "", "#" + v);
+}
+document.querySelector(".seg").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) open(b.dataset.v); });
+open(location.hash.slice(1));
+</script>
+</body>
+</html>

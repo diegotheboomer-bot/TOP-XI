@@ -10,22 +10,22 @@
 <style>
 /* Demo analytics dashboard for a restaurant's digital menu. Liquid-glass cards over soft colour blobs.
    The numbers are generated from the restaurant name (?name=...) and are example data, labelled as such. */
-:root { --ink: #fff; --mute: rgba(255,255,255,.62); --glass: rgba(255,255,255,.09); --edge: rgba(255,255,255,.22); --a: #86d3a3; --b: #4f9d78; --c: #9ca3a0; }
+:root { --ink: #fff; --mute: rgba(255,255,255,.62); --glass: rgba(255,255,255,.09); --edge: rgba(255,255,255,.1); --a: #2ecf7a; --b: #0f8f55; --c: #9ca3a0; }
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; }
-body { margin: 0; min-height: 100vh; background: #0f1211; color: var(--ink); font: 15px/1.45 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; min-height: 100vh; background: #070a09; color: var(--ink); font: 15px/1.45 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 .bg i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .22; }
-.bg i:nth-child(1) { width: 380px; height: 380px; left: -120px; top: -80px; background: #1f5135; }
-.bg i:nth-child(2) { width: 340px; height: 340px; right: -120px; top: 260px; background: #2f3a33; }
-.bg i:nth-child(3) { width: 320px; height: 320px; left: 10%; bottom: -120px; background: #2b3a40; }
+.bg i:nth-child(1) { width: 380px; height: 380px; left: -120px; top: -80px; background: #0d6b39; }
+.bg i:nth-child(2) { width: 340px; height: 340px; right: -120px; top: 260px; background: #10261a; }
+.bg i:nth-child(3) { width: 320px; height: 320px; left: 10%; bottom: -120px; background: #0c1f1a; }
 .wrap { max-width: 980px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-.glass { position: relative; border-radius: 24px; background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 1px solid var(--edge);
-  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 20px 50px -20px rgba(0,0,0,.6); }
-.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 0% 0%, rgba(255,255,255,.18), transparent 50%); }
+.glass { position: relative; border-radius: 24px; background: linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); border: 1px solid var(--edge);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 20px 50px -20px rgba(0,0,0,.6); }
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 0% 0%, rgba(255,255,255,.05), transparent 50%); }
 header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; }
 .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.av { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--a), var(--b)); color: #0f1211; }
+.av { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--a), var(--b)); color: #070a09; }
 .who b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who span { font-size: 12.5px; color: var(--mute); }
 .lang { flex: none; height: 30px; min-width: 40px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 999px; background: rgba(255,255,255,.08); font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -33,7 +33,7 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .demo { flex: none; padding: 5px 10px; border-radius: 999px; background: rgba(255,200,80,.18); border: 1px solid rgba(255,200,80,.45); color: #ffd98a; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; }
 .range { display: flex; gap: 4px; margin: 16px 0 0; padding: 4px; border-radius: 16px; width: max-content; max-width: 100%; }
 .range button { padding: 8px 14px; border: 0; border-radius: 12px; background: none; font-weight: 600; color: var(--mute); cursor: pointer; }
-.range button[aria-pressed="true"] { background: rgba(255,255,255,.9); color: #0f1211; }
+.range button[aria-pressed="true"] { background: var(--a); color: #04140b; }
 .grid { display: grid; gap: 12px; margin-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .span2 { grid-column: span 2; } .span4 { grid-column: span 4; } }
 @media (max-width: 759px) { .span2, .span4 { grid-column: span 2; } }
@@ -61,14 +61,14 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .keys i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .value { display: grid; gap: 10px; }
 .value div { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
-.value div::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(134,211,163,.16); color: var(--a); font-size: 12px; font-weight: 800; }
+.value div::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(46,207,122,.16); color: var(--a); font-size: 12px; font-weight: 800; }
 .tip { position: fixed; z-index: 10; pointer-events: none; padding: 8px 11px; border-radius: 12px; font-size: 12.5px; line-height: 1.35; white-space: nowrap;
   background: rgba(20,24,22,.82); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); opacity: 0; transform: translate(-50%, calc(-100% - 12px)); transition: opacity .12s; }
 .tip.on { opacity: 1; }
 .tip b { display: block; font-size: 15px; }
 .tip span { color: var(--mute); }
 [data-tip] { cursor: pointer; }
-rect[data-tip].sel { fill: #d9efe1; }
+rect[data-tip].sel { fill: #bff0d3; }
 * { -webkit-tap-highlight-color: transparent; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #line svg { touch-action: pan-y; cursor: crosshair; }
@@ -89,7 +89,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .dayh { margin-top: 12px; padding: 18px; }
 .dayh h1 { margin: 0; font-size: clamp(24px, 7vw, 34px); letter-spacing: -.02em; }
 .dayh p { margin: 4px 0 0; color: var(--mute); font-size: 13.5px; }
-.badge { display: inline-block; margin-top: 10px; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: rgba(134,211,163,.16); color: var(--a); }
+.badge { display: inline-block; margin-top: 10px; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: rgba(46,207,122,.16); color: var(--a); }
 .badge.down { background: rgba(255,255,255,.08); color: var(--mute); }
 .nav2 { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .nav2 button { flex: 1; padding: 10px; border: 1px solid var(--edge); border-radius: 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
@@ -201,22 +201,22 @@ function draw() {
     path += ` C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)},${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (d[0] - b[0]) / 6).toFixed(1)},${(c[1] - (d[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`; }
   const ticks = [[0, "start"], [Math.floor(cur.length / 2), "middle"], [cur.length - 1, "end"]].map(([k, a]) => `<text class="axis" x="${x(k)}" y="${H - 4}" text-anchor="${a}">${cur[k].d.toLocaleDateString(t.loc, { day: "numeric", month: "short" })}</text>`).join("");
   LD = { W, pts: P2, tips: cur.map((p) => `<b>${fmt(p.v)} ${t.v}</b><span>${p.d.toLocaleDateString(t.loc, { weekday: "long", day: "numeric", month: "long" })}</span><br><span>${fmt(p.v * 0.78)} ${t.uq} · ${fmt(p.v * 0.72)} ${t.qr}</span><br><span>${t.hint} →</span>`), isos: cur.map((p) => iso(p.d)), k: -1 };
-  line.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.visits}"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d3a3" stop-opacity=".4"/><stop offset="1" stop-color="#86d3a3" stop-opacity="0"/></linearGradient>
+  line.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.visits}"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ecf7a" stop-opacity=".4"/><stop offset="1" stop-color="#2ecf7a" stop-opacity="0"/></linearGradient>
     <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".06" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <mask id="edge"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask></defs>
     ${[.25, .5, .75].map((f) => `<line x1="0" x2="${W}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="rgba(255,255,255,.07)"/>`).join("")}
-    <g mask="url(#edge)"><path d="${path} L${W},${H - B} L0,${H - B}Z" fill="url(#fill)"/><path d="${path}" fill="none" stroke="#86d3a3" stroke-width="2.5" stroke-linejoin="round"/></g>${ticks}
-    <g id="cursor" opacity="0"><line y1="0" y2="${H - B}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/><circle r="5.5" fill="#86d3a3" stroke="#0f1211" stroke-width="2"/></g></svg>`;
+    <g mask="url(#edge)"><path d="${path} L${W},${H - B} L0,${H - B}Z" fill="url(#fill)"/><path d="${path}" fill="none" stroke="#2ecf7a" stroke-width="2.5" stroke-linejoin="round"/></g>${ticks}
+    <g id="cursor" opacity="0"><line y1="0" y2="${H - B}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/><circle r="5.5" fill="#2ecf7a" stroke="#070a09" stroke-width="2"/></g></svg>`;
 
   // Hours 8h–24h.
   const hs = HS.slice(8), hm = Math.max(...hs), hsum = HS.reduce((a, b) => a + b, 0);
   hours.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="${t.hours}">${hs.map((h, k) => { const bh = (h / hm) * 110;
-    return `<rect x="${k * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${h === hm ? "#86d3a3" : "rgba(156,163,160,.38)"}" data-tip="<b>${fmt(total * h / hsum)} ${t.v}</b><span>${t.between(k + 8, k + 9)}</span>"/>${k % 2 === 0 ? `<text class="axis" x="${k * 20 + 9}" y="138" text-anchor="middle">${k + 8}h</text>` : ""}`; }).join("")}</svg>`;
+    return `<rect x="${k * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${h === hm ? "#2ecf7a" : "rgba(46,207,122,.26)"}" data-tip="<b>${fmt(total * h / hsum)} ${t.v}</b><span>${t.between(k + 8, k + 9)}</span>"/>${k % 2 === 0 ? `<text class="axis" x="${k * 20 + 9}" y="138" text-anchor="middle">${k + 8}h</text>` : ""}`; }).join("")}</svg>`;
 
   // Weekday averages from the chosen range.
   const WK = t.wd.map((_, k) => { const ds = cur.filter((p) => (p.d.getDay() + 6) % 7 === k); return ds.length ? ds.reduce((a, p) => a + p.v, 0) / ds.length : 0; }), wm = Math.max(...WK);
   days_el.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="${t.week}">${WK.map((w, k) => { const bh = (w / wm) * 110;
-    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#86d3a3" : "rgba(255,255,255,.18)"}" data-tip="<b>${fmt(w)} ${t.v}</b><span>${t.avg(t.wdl[k])}</span>"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${t.wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(w)}</text>`; }).join("")}</svg>`;
+    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#2ecf7a" : "rgba(46,207,122,.26)"}" data-tip="<b>${fmt(w)} ${t.v}</b><span>${t.avg(t.wdl[k])}</span>"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${t.wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(w)}</text>`; }).join("")}</svg>`;
 
   drawCal();
 
@@ -232,7 +232,7 @@ function draw() {
 
   // How they arrive, and the language picked in the menu (non-Portuguese phones mostly switch to English).
   const split = (bar, keys, parts) => { bar.innerHTML = parts.map(([, p]) => `<i style="width:${p}%"></i>`).join("");
-    keys.innerHTML = parts.map(([l, p], k) => `<span><i style="background:${["#86d3a3", "#4f9d78", "#9ca3a0"][k]}"></i>${l} <b>${p}%</b></span>`).join(""); };
+    keys.innerHTML = parts.map(([l, p], k) => `<span><i style="background:${["#2ecf7a", "#0f8f55", "#9ca3a0"][k]}"></i>${l} <b>${p}%</b></span>`).join(""); };
   const pt = Math.round(langMix.find((c) => c[0] === "pt")[2] / ls * 100) + 4;
   split(srcBar, srcKeys, [[t.srcs[0], 72], [t.srcs[1], 19], [t.srcs[2], 9]]);
   split(langBar, langKeys, [[cap(names.of("en")), 100 - pt], [cap(names.of("pt")), pt]]);
@@ -250,7 +250,7 @@ function drawCal() {
   for (let dd = 1; dd <= n; dd++) { const d = new Date(y0, m0, dd), k = iso(d), v = byIso[k];
     if (v == null) { h += `<i>${dd}</i>`; continue; }
     const a = 0.12 + 0.78 * (v - vmin) / (vmax - vmin);
-    h += `<button data-day="${k}" class="${k === iso(last) ? "today" : ""}" style="background:rgba(134,211,163,${a.toFixed(2)});${a > .55 ? "color:#0f1211" : ""}" title="${fmt(v)} ${t.v}">${dd}</button>`; }
+    h += `<button data-day="${k}" class="${k === iso(last) ? "today" : ""}" style="background:rgba(46,207,122,${a.toFixed(2)});${a > .55 ? "color:#070a09" : ""}" title="${fmt(v)} ${t.v}">${dd}</button>`; }
   cal.innerHTML = h;
 }
 pm.onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); drawCal(); };
@@ -305,11 +305,11 @@ function drawDay(key) {
     <div class="grid">${[[fmt(v), t.k[0][0]], [fmt(v * 0.78), t.k[1][0]], [fmt(v * 1.9), t.k[2][0]], [fmt(v * qr / 100), t.k[3][0]]].map(([n, l]) => `<div class="kpi glass"><span>${l}</span><b>${n}</b><em>${t.ofDay}</em></div>`).join("")}</div>
     <div class="grid">
       <section class="card glass span4"><h2>${t.dayHours}</h2><p class="s">${t.dayHoursSub}</p><svg viewBox="0 0 320 150" role="img" aria-label="${t.dayHours}">${hs.map((h, i) => { const bh = (h / hm) * 110;
-        return `<rect x="${i * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${h === hm ? "#86d3a3" : "rgba(156,163,160,.38)"}" data-tip="<b>${fmt(v * h / hsum)} ${t.v}</b><span>${t.between(i + 8, i + 9)}</span>"/>${i % 2 === 0 ? `<text class="axis" x="${i * 20 + 9}" y="138" text-anchor="middle">${i + 8}h</text>` : ""}`; }).join("")}</svg></section>
+        return `<rect x="${i * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${h === hm ? "#2ecf7a" : "rgba(46,207,122,.26)"}" data-tip="<b>${fmt(v * h / hsum)} ${t.v}</b><span>${t.between(i + 8, i + 9)}</span>"/>${i % 2 === 0 ? `<text class="axis" x="${i * 20 + 9}" y="138" text-anchor="middle">${i + 8}h</text>` : ""}`; }).join("")}</svg></section>
       <section class="card glass span2"><h2>${t.langs}</h2><p class="s">${t.ofDay}</p><div class="bars">${[...lm].sort((a, b) => b[2] - a[2]).slice(0, 6).map(([c, f, q]) => `<div class="bar"><span class="flag fi fi-${f}"></span><span class="t"><span>${cap(names.of(c))}</span><i style="width:${(q / lmax) * 100}%"></i></span><b>${Math.round(q / ls * 100)}%</b></div>`).join("")}</div></section>
       <section class="card glass span2"><h2>${t.dishes}</h2><p class="s">${t.ofDay}</p><div class="bars">${ds.map(([n, q], i) => `<div class="bar"><span class="rank">${i + 1}</span><span class="t"><span>${esc(n)}</span><i style="width:${(q / dmax) * 100}%"></i></span><b>${fmt(q)}</b></div>`).join("")}</div></section>
       <section class="card glass span4"><h2>${t.src}</h2><div class="split">${[qr, gm, 100 - qr - gm].map((q) => `<i style="width:${q}%"></i>`).join("")}</div>
-        <div class="keys">${[qr, gm, 100 - qr - gm].map((q, i) => `<span><i style="background:${["#86d3a3", "#4f9d78", "#9ca3a0"][i]}"></i>${t.srcs[i]} <b>${q}%</b></span>`).join("")}</div></section>
+        <div class="keys">${[qr, gm, 100 - qr - gm].map((q, i) => `<span><i style="background:${["#2ecf7a", "#0f8f55", "#9ca3a0"][i]}"></i>${t.srcs[i]} <b>${q}%</b></span>`).join("")}</div></section>
     </div>
     <div class="nav2"><button class="glass" data-day="${k > 0 ? iso(days[k - 1].d) : ""}" ${k > 0 ? "" : "disabled"}>${t.prevD}</button><button class="glass" data-day="${k < days.length - 1 ? iso(days[k + 1].d) : ""}" ${k < days.length - 1 ? "" : "disabled"}>${t.nextD}</button></div>`;
   backBtn.onclick = () => { location.hash = ""; };
