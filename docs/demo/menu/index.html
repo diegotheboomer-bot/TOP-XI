@@ -359,8 +359,8 @@ function renderTabs() {
 function renderCover() {
   const pool = all(current).filter((i) => i.img && !i.soldOut);
   const hero = pool.find((i) => i.labels.includes("recommended")) || pool[0] || all(MENU.sections[0]).find((i) => i.img);
-  $("#cover-img").src = IMGS[hero.img];
-  $("#cover-dish").textContent = tx(hero, "name");
+  $("#cover-img").src = "../../img/7a079f01.webp";
+  $("#cover-dish").textContent = "";
 }
 
 // Underline the chip for the last category whose heading has passed under the sticky nav.
