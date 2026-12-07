@@ -70,6 +70,26 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 [data-tip] { cursor: pointer; }
 rect[data-tip].sel { fill: #d9efe1; }
 .hit:hover + .dot, .dot.on { opacity: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chips h3, .rank-h { width: 100%; margin: 4px 0 2px; font-size: 12.5px; font-weight: 700; color: var(--mute); }
+.chip { padding: 7px 11px; border: 1px solid var(--edge); border-radius: 12px; background: rgba(255,255,255,.06); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.chip b { margin-left: 6px; color: var(--a); }
+.chip:hover { background: rgba(255,255,255,.12); }
+.top { display: grid; gap: 4px; }
+.top button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; width: 100%; padding: 8px 6px; border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer; }
+.top button:hover { background: rgba(255,255,255,.07); }
+.top .dd { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top b { font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.top em { font-style: normal; color: var(--mute); font-size: 16px; }
+.back { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; padding: 9px 14px; border: 1px solid var(--edge); border-radius: 14px; font-weight: 700; cursor: pointer; }
+.dayh { margin-top: 12px; padding: 18px; }
+.dayh h1 { margin: 0; font-size: clamp(24px, 7vw, 34px); letter-spacing: -.02em; }
+.dayh p { margin: 4px 0 0; color: var(--mute); font-size: 13.5px; }
+.badge { display: inline-block; margin-top: 10px; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: rgba(134,211,163,.16); color: var(--a); }
+.badge.down { background: rgba(255,255,255,.08); color: var(--mute); }
+.nav2 { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.nav2 button { flex: 1; padding: 10px; border: 1px solid var(--edge); border-radius: 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.nav2 button:disabled { opacity: .35; cursor: default; }
 footer { margin-top: 18px; font-size: 12px; color: var(--mute); text-align: center; }
 @media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: #1b2236; } }
 </style>
@@ -78,17 +98,21 @@ footer { margin-top: 18px; font-size: 12px; color: var(--mute); text-align: cent
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap">
   <header class="glass"><div class="who"><span class="av" id="av"></span><div><b id="nm"></b><span data-t="sub"></span></div></div><div class="tools"><button class="lang" id="langBtn"></button><span class="demo">DEMO</span></div></header>
+  <div id="dayv" hidden></div>
+  <div id="main">
   <nav class="range glass" id="range"></nav>
   <div class="grid" id="kpis"></div>
   <div class="grid">
     <section class="card glass span4"><h2 data-t="visits"></h2><p class="s" data-t="visitsSub"></p><div id="line"></div></section>
     <section class="card glass span2"><h2 data-t="hours"></h2><p class="s" data-t="hoursSub"></p><div id="hours"></div></section>
-    <section class="card glass span2"><h2 data-t="week"></h2><p class="s" data-t="weekSub"></p><div id="days"></div></section>
+    <section class="card glass span2"><h2 data-t="week"></h2><p class="s" data-t="weekSub"></p><div id="days"></div><div class="chips" id="wkdates"></div></section>
+    <section class="card glass span2"><h2 data-t="busiest"></h2><p class="s" data-t="busiestSub"></p><div class="top" id="busiest"></div></section>
     <section class="card glass span2"><h2 data-t="langs"></h2><p class="s" data-t="langsSub"></p><div class="bars" id="langs"></div></section>
     <section class="card glass span2"><h2 data-t="dishes"></h2><p class="s" data-t="dishesSub"></p><div class="bars" id="dishes"></div></section>
     <section class="card glass span2"><h2 data-t="src"></h2><div class="split" id="srcBar"></div><div class="keys" id="srcKeys"></div>
       <h2 style="margin-top:18px" data-t="menuLang"></h2><div class="split" id="langBar"></div><div class="keys" id="langKeys"></div></section>
     <section class="card glass span2"><h2 data-t="value"></h2><p class="s" data-t="valueSub"></p><div class="value" id="value"></div></section>
+  </div>
   </div>
   <div class="tip" id="tip"></div>
   <footer data-t="foot"></footer>
@@ -97,23 +121,29 @@ footer { margin-top: 18px; font-size: 12px; color: var(--mute); text-align: cent
 // Text in Portuguese or English, following the phone's language (?lang=pt|en overrides; the button switches).
 const T = {
   pt: { sub: "Menu digital · Estatísticas", d: "dias", visits: "Visitas ao menu", visitsSub: "Por dia · toque num dia para ver os números", hours: "Horas de maior movimento", hoursSub: "Quando os clientes abrem o menu · toque numa barra",
-    week: "Dias da semana", weekSub: "Média de visitas no período escolhido", langs: "Língua dos visitantes", langsSub: "Língua do telemóvel de quem abre o menu", dishes: "Pratos mais vistos", dishesSub: "Toques nos pratos do menu",
+    week: "Dias da semana", weekSub: "Média no período · toque num dia da semana", langs: "Língua dos visitantes", langsSub: "Língua do telemóvel de quem abre o menu", dishes: "Pratos mais vistos", dishesSub: "Toques nos pratos do menu",
     src: "Como chegam", menuLang: "Idioma escolhido no menu", value: "O que isto lhe dá", valueSub: "Incluído na subscrição mensal",
     vals: ["Sabe quantas pessoas vêem o menu e a que horas, para planear a equipa.", "Vê que pratos chamam a atenção e pode destacá-los ou ajustar preços.", "Sabe que línguas falam os clientes, para o menu e para a equipa.", "Alterações ao menu feitas por mim, sempre que precisar."],
     foot: "Dados de exemplo para demonstração. Com um cliente ativo, estes números vêm das visitas reais ao menu.",
     k: [["Visitas ao menu", "vs período anterior"], ["Visitantes únicos", "pessoas diferentes"], ["Pratos abertos", "toques em pratos"], ["Scans do QR", "pessoas na mesa"]],
     v: "visitas", uq: "únicos", qr: "pelo QR", between: (a, b) => `entre as ${a}h e as ${b}h`, avg: (d) => `em média à ${d}`,
     wd: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], wdl: ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"],
-    srcs: ["QR na mesa", "Google / Maps", "Instagram"], loc: "pt-PT", other: "Inglês" },
+    srcs: ["QR na mesa", "Google / Maps", "Instagram"], loc: "pt-PT",
+    busiest: "Dias com mais movimento", busiestSub: "Toque num dia para ver os detalhes", recent: (w) => `${w[0].toUpperCase() + w.slice(1)}s no período · toque para abrir`, weekSub2: "Média no período · toque num dia da semana",
+    back: "← Voltar", prevD: "← Dia anterior", nextD: "Dia seguinte →", vsAvg: (p, w) => `${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}% vs média das ${w}s`, dayHours: "Visitas por hora", dayHoursSub: "Neste dia · toque numa barra", ofDay: "Neste dia", rankOf: (r, n) => `${r}.º dia mais movimentado de ${n}`,
+    hint: "toque de novo para abrir o dia" },
   en: { sub: "Digital menu · Analytics", d: "days", visits: "Menu visits", visitsSub: "Per day · tap a day to see the numbers", hours: "Busiest hours", hoursSub: "When guests open the menu · tap a bar",
-    week: "Days of the week", weekSub: "Average visits in the chosen period", langs: "Visitor languages", langsSub: "The phone language of people opening the menu", dishes: "Most viewed dishes", dishesSub: "Taps on dishes in the menu",
+    week: "Days of the week", weekSub: "Average in the period · tap a weekday", langs: "Visitor languages", langsSub: "The phone language of people opening the menu", dishes: "Most viewed dishes", dishesSub: "Taps on dishes in the menu",
     src: "How they arrive", menuLang: "Language chosen in the menu", value: "What you get", valueSub: "Included in the monthly plan",
     vals: ["See how many people view the menu and when, to plan your staff.", "See which dishes get attention, so you can feature them or adjust prices.", "Know which languages your guests speak, for the menu and your team.", "Menu changes done by me, whenever you need."],
     foot: "Example data for demonstration. For an active client these numbers come from real menu visits.",
     k: [["Menu visits", "vs previous period"], ["Unique visitors", "different people"], ["Dishes opened", "taps on dishes"], ["QR scans", "people at the table"]],
     v: "visits", uq: "unique", qr: "via QR", between: (a, b) => `between ${a}:00 and ${b}:00`, avg: (d) => `on an average ${d}`,
     wd: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wdl: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-    srcs: ["QR on the table", "Google / Maps", "Instagram"], loc: "en-GB" },
+    srcs: ["QR on the table", "Google / Maps", "Instagram"], loc: "en-GB",
+    busiest: "Busiest days", busiestSub: "Tap a day to see the details", recent: (w) => `${w}s in this period · tap to open`, weekSub2: "Average in the period · tap a weekday",
+    back: "← Back", prevD: "← Previous day", nextD: "Next day →", vsAvg: (p, w) => `${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}% vs an average ${w}`, dayHours: "Visits per hour", dayHoursSub: "On this day · tap a bar", ofDay: "On this day", rankOf: (r, n) => `#${r} busiest of ${n} days`,
+    hint: "tap again to open the day" },
 };
 const q = new URLSearchParams(location.search);
 let L = q.get("lang") || ((navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en");
@@ -137,7 +167,11 @@ const langMix = LANGS.map(([c, f, p]) => [c, f, p * (0.8 + rnd() * 0.4)]);
 const dishW = DISHES.pt.map(() => 0.5 + rnd());
 const HS = HOURS.map((h) => h * (0.9 + rnd() * 0.2));
 
-let range = 30;
+let range = 30, selWd = null;
+const iso = (d) => d.toISOString().slice(0, 10);
+const wdOf = (d) => (d.getDay() + 6) % 7;
+// Per-day seeded random so a day always shows the same breakdown.
+const srand = (str) => { let h = [...str].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 11); return () => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const range_el = document.getElementById("range"), days_el = document.getElementById("days");
 function draw() {
   const t = T[L], name = NAME || (L === "pt" ? "O Seu Restaurante" : "Your Restaurant");
@@ -164,7 +198,7 @@ function draw() {
     ${[.25, .5, .75].map((f) => `<line x1="${P}" x2="${W - P}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="rgba(255,255,255,.08)"/>`).join("")}
     <polygon points="${x(0)},${H - P} ${pts} ${x(cur.length - 1)},${H - P}" fill="url(#fill)"/><polyline points="${pts}" fill="none" stroke="url(#stroke)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${ticks}
     ${cur.map((p, k) => { const w = (W - P * 2) / cur.length, dd = p.d.toLocaleDateString(t.loc, { weekday: "long", day: "numeric", month: "long" });
-      return `<rect class="hit" x="${x(k) - w / 2}" y="0" width="${w}" height="${H - P}" fill="transparent" data-tip="<b>${fmt(p.v)} ${t.v}</b><span>${dd}</span><br><span>${fmt(p.v * 0.78)} ${t.uq} · ${fmt(p.v * 0.72)} ${t.qr}</span>"/><circle class="dot" cx="${x(k)}" cy="${y(p.v)}" r="5" fill="#86d3a3" stroke="#0f1211" stroke-width="2" opacity="0" pointer-events="none"/>`; }).join("")}</svg>`;
+      return `<rect class="hit" data-iso="${iso(p.d)}" x="${x(k) - w / 2}" y="0" width="${w}" height="${H - P}" fill="transparent" data-tip="<b>${fmt(p.v)} ${t.v}</b><span>${dd}</span><br><span>${fmt(p.v * 0.78)} ${t.uq} · ${fmt(p.v * 0.72)} ${t.qr}</span><br><span>${t.hint} →</span>"/><circle class="dot" cx="${x(k)}" cy="${y(p.v)}" r="5" fill="#86d3a3" stroke="#0f1211" stroke-width="2" opacity="0" pointer-events="none"/>`; }).join("")}</svg>`;
 
   // Hours 8h–24h.
   const hs = HS.slice(8), hm = Math.max(...hs), hsum = HS.reduce((a, b) => a + b, 0);
@@ -172,9 +206,13 @@ function draw() {
     return `<rect x="${k * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${h === hm ? "#86d3a3" : "rgba(156,163,160,.38)"}" data-tip="<b>${fmt(total * h / hsum)} ${t.v}</b><span>${t.between(k + 8, k + 9)}</span>"/>${k % 2 === 0 ? `<text class="axis" x="${k * 20 + 9}" y="138" text-anchor="middle">${k + 8}h</text>` : ""}`; }).join("")}</svg>`;
 
   // Weekday averages from the chosen range.
-  const WK = t.wd.map((_, k) => { const ds = cur.filter((p) => (p.d.getDay() + 6) % 7 === k); return ds.length ? ds.reduce((a, p) => a + p.v, 0) / ds.length : 0; }), wm = Math.max(...WK);
+  const WK = t.wd.map((_, k) => { const ds = cur.filter((p) => (p.d.getDay() + 6) % 7 === k); return ds.length ? ds.reduce((a, p) => a + p.v, 0) / ds.length : 0; }), wm = Math.max(...WK), sw = selWd ?? WK.indexOf(wm);
   days_el.innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="${t.week}">${WK.map((w, k) => { const bh = (w / wm) * 110;
-    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#86d3a3" : "rgba(255,255,255,.18)"}" data-tip="<b>${fmt(w)} ${t.v}</b><span>${t.avg(t.wdl[k])}</span>"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${t.wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(w)}</text>`; }).join("")}</svg>`;
+    return `<rect x="${k * 45 + 8}" y="${120 - bh}" width="30" height="${bh}" rx="8" fill="${w === wm ? "#86d3a3" : "rgba(255,255,255,.18)"}" ${k === sw ? 'stroke="#fff" stroke-width="2"' : ""} data-tip="<b>${fmt(w)} ${t.v}</b><span>${t.avg(t.wdl[k])}</span>" data-wd="${k}"/><text class="axis" x="${k * 45 + 23}" y="138" text-anchor="middle">${t.wd[k]}</text><text class="axis" x="${k * 45 + 23}" y="${114 - bh}" text-anchor="middle">${fmt(w)}</text>`; }).join("")}</svg>`;
+
+  // The specific dates for the chosen weekday, and the busiest days.
+  wkdates.innerHTML = `<h3>${t.recent(t.wdl[sw])}</h3>` + cur.filter((p) => wdOf(p.d) === sw).reverse().map((p) => `<button class="chip" data-day="${iso(p.d)}">${p.d.toLocaleDateString(t.loc, { day: "numeric", month: "short" })}<b>${fmt(p.v)}</b></button>`).join("");
+  busiest.innerHTML = [...cur].sort((a, b) => b.v - a.v).slice(0, 7).map((p, k) => `<button data-day="${iso(p.d)}"><span class="rank">${k + 1}</span><span class="dd">${p.d.toLocaleDateString(t.loc, { weekday: "long", day: "numeric", month: "long" })}</span><b>${fmt(p.v)}</b><em>›</em></button>`).join("");
 
   // Visitor (phone) languages, named in the viewer's language.
   const names = new Intl.DisplayNames([t.loc], { type: "language" });
@@ -199,11 +237,54 @@ const show = (el) => { const r = (el.classList.contains("hit") ? el.nextElementS
 const hide = () => { tip.classList.remove("on"); document.querySelectorAll(".dot.on, [data-tip].sel").forEach((d) => d.classList.remove("on", "sel")); };
 document.addEventListener("pointerover", (e) => { const t = e.target.closest("[data-tip]"); if (t && e.pointerType === "mouse") show(t); });
 document.addEventListener("pointerout", (e) => { if (e.pointerType === "mouse" && e.target.closest("[data-tip]")) hide(); });
-document.addEventListener("click", (e) => { const t = e.target.closest("[data-tip]"); t ? show(t) : hide(); });
+document.addEventListener("click", (e) => {
+  const d = e.target.closest("[data-day]"); if (d) { location.hash = "d=" + d.dataset.day; return; }
+  const wdB = e.target.closest("[data-wd]"); if (wdB) { selWd = +wdB.dataset.wd; draw(); return; }
+  const t = e.target.closest("[data-tip]");
+  if (t && t.classList.contains("hit") && t.nextElementSibling.classList.contains("on")) { location.hash = "d=" + t.dataset.iso; return; }
+  t ? show(t) : hide();
+});
 addEventListener("scroll", hide, { passive: true });
 range_el.addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) { range = +b.dataset.r; draw(); } });
-langBtn.addEventListener("click", () => { L = L === "pt" ? "en" : "pt"; hide(); draw(); });
-draw();
+langBtn.addEventListener("click", () => { L = L === "pt" ? "en" : "pt"; hide(); route(); });
+
+// Page for a single day: hours, languages, dishes and sources on that date, compared with the average for that weekday.
+function drawDay(key) {
+  const t = T[L], k = days.findIndex((p) => iso(p.d) === key);
+  if (k < 0) { location.hash = ""; return; }
+  const p = days[k], r = srand(key + NAME), v = p.v, w = wdOf(p.d);
+  const same = days.filter((q) => wdOf(q.d) === w), avg = same.reduce((a, q) => a + q.v, 0) / same.length, diff = Math.round((v / avg - 1) * 100);
+  const rank = [...days].sort((a, b) => b.v - a.v).findIndex((q) => q === p) + 1;
+  const hrs = HS.map((h) => h * (0.6 + r() * 0.8)), hsum = hrs.reduce((a, b) => a + b, 0), hs = hrs.slice(8), hm = Math.max(...hs);
+  const lm = langMix.map(([c, f, q]) => [c, f, q * (0.6 + r() * 0.8)]), ls = lm.reduce((a, c) => a + c[2], 0), lmax = Math.max(...lm.map((c) => c[2]));
+  const names = new Intl.DisplayNames([t.loc], { type: "language" }), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const dl = DISHES[L], ds = dl.map((n, i) => [n, dishW[i] * (0.6 + r() * 0.8) * v * 1.9 / 9]).sort((a, b) => b[1] - a[1]), dmax = ds[0][1];
+  const qr = Math.round(62 + r() * 16), gm = Math.round((100 - qr) * (0.55 + r() * 0.25));
+  dayv.innerHTML = `<button class="back glass" id="backBtn">${t.back}</button>
+    <section class="dayh glass"><h1>${((s) => s.charAt(0).toUpperCase() + s.slice(1))(p.d.toLocaleDateString(t.loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</h1>
+      <p>${t.rankOf(rank, days.length)}</p><span class="badge ${diff < 0 ? "down" : ""}">${t.vsAvg(diff, t.wdl[w])}</span></section>
+    <div class="grid">${[[fmt(v), t.k[0][0]], [fmt(v * 0.78), t.k[1][0]], [fmt(v * 1.9), t.k[2][0]], [fmt(v * qr / 100), t.k[3][0]]].map(([n, l]) => `<div class="kpi glass"><span>${l}</span><b>${n}</b><em>${t.ofDay}</em></div>`).join("")}</div>
+    <div class="grid">
+      <section class="card glass span4"><h2>${t.dayHours}</h2><p class="s">${t.dayHoursSub}</p><svg viewBox="0 0 320 150" role="img" aria-label="${t.dayHours}">${hs.map((h, i) => { const bh = (h / hm) * 110;
+        return `<rect x="${i * 20 + 2}" y="${120 - bh}" width="14" height="${bh}" rx="4" fill="${h === hm ? "#86d3a3" : "rgba(156,163,160,.38)"}" data-tip="<b>${fmt(v * h / hsum)} ${t.v}</b><span>${t.between(i + 8, i + 9)}</span>"/>${i % 2 === 0 ? `<text class="axis" x="${i * 20 + 9}" y="138" text-anchor="middle">${i + 8}h</text>` : ""}`; }).join("")}</svg></section>
+      <section class="card glass span2"><h2>${t.langs}</h2><p class="s">${t.ofDay}</p><div class="bars">${[...lm].sort((a, b) => b[2] - a[2]).slice(0, 6).map(([c, f, q]) => `<div class="bar"><span class="flag fi fi-${f}"></span><span class="t"><span>${cap(names.of(c))}</span><i style="width:${(q / lmax) * 100}%"></i></span><b>${Math.round(q / ls * 100)}%</b></div>`).join("")}</div></section>
+      <section class="card glass span2"><h2>${t.dishes}</h2><p class="s">${t.ofDay}</p><div class="bars">${ds.map(([n, q], i) => `<div class="bar"><span class="rank">${i + 1}</span><span class="t"><span>${esc(n)}</span><i style="width:${(q / dmax) * 100}%"></i></span><b>${fmt(q)}</b></div>`).join("")}</div></section>
+      <section class="card glass span4"><h2>${t.src}</h2><div class="split">${[qr, gm, 100 - qr - gm].map((q) => `<i style="width:${q}%"></i>`).join("")}</div>
+        <div class="keys">${[qr, gm, 100 - qr - gm].map((q, i) => `<span><i style="background:${["#86d3a3", "#4f9d78", "#9ca3a0"][i]}"></i>${t.srcs[i]} <b>${q}%</b></span>`).join("")}</div></section>
+    </div>
+    <div class="nav2"><button class="glass" data-day="${k > 0 ? iso(days[k - 1].d) : ""}" ${k > 0 ? "" : "disabled"}>${t.prevD}</button><button class="glass" data-day="${k < days.length - 1 ? iso(days[k + 1].d) : ""}" ${k < days.length - 1 ? "" : "disabled"}>${t.nextD}</button></div>`;
+  backBtn.onclick = () => { location.hash = ""; };
+}
+let mainY = 0;
+function route() {
+  const m = location.hash.match(/^#d=(\d{4}-\d{2}-\d{2})$/);
+  draw();
+  if (m) { if (dayv.hidden) mainY = scrollY; main.hidden = true; dayv.hidden = false; drawDay(m[1]); scrollTo(0, 0); }
+  else { const back = !dayv.hidden; dayv.hidden = true; main.hidden = false; if (back) scrollTo(0, mainY); }
+  hide();
+}
+addEventListener("hashchange", route);
+route();
 </script>
 </body>
 </html>
