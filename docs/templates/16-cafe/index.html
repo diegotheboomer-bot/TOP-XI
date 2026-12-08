@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* 16 Café (no photos): cream paper, a colour per section, each category on a card with a dashed inner border, dotted price leaders, small drawn icons. */
+:root { --bg: #fbf6ee; --card: #fffdf9; --ink: #2d2420; --mute: #8a7d73; --line: #eadfd2; --acc: #d9734e; --tint: #fbe6dc;
+  --body: "Nunito", system-ui, sans-serif; --disp: "Fraunces", Georgia, serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+.pad { max-width: 620px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.top { display: flex; justify-content: flex-end; padding-top: max(14px, env(safe-area-inset-top)); }
+.lang { height: 34px; min-width: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); font-weight: 800; font-size: 12.5px; cursor: pointer; }
+.hero { text-align: center; padding-top: 6px; padding-bottom: 22px; }
+.logo { width: 66px; height: 66px; margin: 0 auto; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--acc); color: #fff; font: 600 22px var(--disp); box-shadow: 0 0 0 5px var(--bg), 0 0 0 6.5px var(--acc); }
+.orn { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--mute); }
+.orn::before, .orn::after { content: ""; width: 28px; height: 1.5px; background: var(--line); }
+h1 { margin: 6px 0 0; font: 500 clamp(36px, 10.5vw, 52px)/1.02 var(--disp); letter-spacing: -.02em; }
+h1 em { color: var(--acc); }
+.lede { margin: 8px auto 0; color: var(--mute); max-width: 32ch; }
+.meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.meta span { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); font-size: 12.5px; font-weight: 700; }
+.st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mute); }
+.st.open::before { background: #4caf72; box-shadow: 0 0 0 3px rgba(76,175,114,.2); }
+.bar { position: sticky; top: 0; z-index: 5; background: rgba(251,246,238,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1.5px solid var(--line); }
+.row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.row::-webkit-scrollbar { display: none; }
+.secs { padding: 10px 0 8px; }
+.secs button { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); font-weight: 800; font-size: 14px; color: var(--mute); cursor: pointer; }
+.secs button[aria-current="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+.cats { gap: 16px; padding-bottom: 10px; }
+.cats:empty { display: none; }
+.cats button { flex: none; padding: 2px 0; border: 0; border-bottom: 2px solid transparent; background: none; font-weight: 700; font-size: 13.5px; color: var(--mute); cursor: pointer; }
+.cats button[aria-current="true"] { color: var(--ink); border-color: var(--acc); }
+.note { margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--tint); white-space: pre-line; font-size: 14px; }
+.cat { position: relative; margin-top: 22px; padding: 8px; border-radius: 22px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 14px 30px -24px rgba(80,50,30,.5); scroll-margin-top: 112px; }
+.inner { border: 1.5px dashed var(--line); border-radius: 16px; padding: 4px 14px 6px; }
+.ch { display: flex; align-items: center; gap: 10px; margin: 0 -14px 4px; padding: 14px 14px 12px; border-bottom: 1.5px dashed var(--line); }
+.ch .num { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--tint); color: var(--acc); }
+.ch h2 { flex: 1; margin: 0; font: 500 23px/1.1 var(--disp); letter-spacing: -.01em; min-width: 0; }
+.ch .ct { padding: 2px 9px; border-radius: 999px; background: var(--tint); color: var(--acc); font-size: 12px; font-weight: 800; }
+.item { display: block; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
+.item:last-child { border-bottom: 0; }
+.item .l1 { display: flex; align-items: baseline; gap: 8px; }
+.item .n { font-weight: 800; font-size: 15.5px; line-height: 1.3; }
+.item .dots { flex: 1; min-width: 14px; border-bottom: 2px dotted #d8c9b9; transform: translateY(-4px); }
+.item .p { font: 600 16px var(--disp); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--acc); }
+.item .d { display: block; margin-top: 2px; padding-right: 50px; font-size: 13.5px; color: var(--mute); }
+.item .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.item .tags span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; background: var(--tint); color: var(--acc); font-size: 11.5px; font-weight: 800; }
+.foot { margin-top: 34px; padding: 0 0 calc(30px + env(safe-area-inset-bottom)); }
+.fcard { padding: 22px 18px; border-radius: 22px; background: var(--ink); color: var(--bg); text-align: center; }
+.fname { display: block; font: 500 28px var(--disp); }
+.hours { margin: 16px auto 0; max-width: 320px; display: grid; font-size: 14px; text-align: left; }
+.hours h3 { margin: 0 0 6px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; opacity: .6; }
+.hours div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,.16); opacity: .7; }
+.hours .today { opacity: 1; font-weight: 800; color: #f4b393; }
+.addr { margin: 16px 0 0; opacity: .75; font-size: 14px; }
+.map { display: inline-block; margin-top: 14px; padding: 10px 18px; border-radius: 999px; background: var(--acc); color: #fff; font-weight: 800; text-decoration: none; font-size: 14px; }
+#m-sheet { margin: auto auto 0; width: 100%; max-width: 560px; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-radius: 24px 24px 0 0; background: var(--card); color: var(--ink); }
+#m-sheet::backdrop { background: rgba(45,36,32,.45); }
+.m-body { padding: 56px 24px 30px; }
+.m-name { margin: 0; font: 500 28px/1.1 var(--disp); }
+.m-desc { margin: 10px 0 0; color: var(--mute); }
+.m-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+.m-price { padding: 6px 16px; border-radius: 999px; background: var(--acc); color: #fff; font-weight: 800; font-size: 17px; }
+.m-badge { padding: 4px 10px; border-radius: 999px; background: var(--tint); color: var(--acc); font-size: 12px; font-weight: 800; }
+.m-close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--tint); color: var(--ink); font-size: 22px; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../core.js"></script>
+<script>
+const { esc } = Menu;
+const $app = document.getElementById("app");
+// Small line icons; one per section in order, and a palette per section.
+const I = {
+  cup: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/>',
+  fork: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/>',
+  cake: '<path d="M4 20h16v-7H4zM4 15.5c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0M12 13V9M12 5.5c.8.8.8 1.7 0 2.5-.8-.8-.8-1.7 0-2.5z"/>',
+  glass: '<path d="M7 3h10l-1 8a4 4 0 0 1-8 0zM12 15v6M8.5 21h7M7.6 7h8.8"/>',
+  star: '<path d="m12 4 2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z"/>',
+};
+const SEC = [["cup", "#d9734e", "#fbe6dc"], ["fork", "#6f8f5e", "#e6eedf"], ["cake", "#c4687f", "#f8e1e7"], ["glass", "#4f7fa6", "#e0ebf4"]];
+const icon = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const pt = () => Menu.lang === "pt";
+Menu.start({
+  render() {
+    const s = Menu.section, info = Menu.info, st = Menu.status(), cats = Menu.categories();
+    const si = Math.max(0, Menu.data.sections.indexOf(s)), [ik, acc, tint] = SEC[si % SEC.length];
+    document.documentElement.style.setProperty("--acc", acc); document.documentElement.style.setProperty("--tint", tint);
+    const total = cats.reduce((n, c) => n + c.items.length, 0);
+    const nm = esc(info.name).replace(/ &amp; /, " <em>&amp;</em> ");
+    document.title = info.name;
+    $app.innerHTML = `
+      <div class="top pad"><button class="lang" data-lang-toggle data-lang-label></button></div>
+      <header class="hero pad">
+        ${Menu.logo("logo")}
+        <div class="orn">${esc(Menu.title(s))}</div>
+        <h1>${nm}</h1>
+        ${Menu.desc(s) ? `<p class="lede">${esc(Menu.desc(s))}</p>` : ""}
+        <div class="meta"><span class="st${st.open ? " open" : ""}">${esc(st.text)}</span><span>${total} ${pt() ? "opções" : "options"}</span></div>
+      </header>
+      <i data-top></i>
+      <div class="bar" data-sticky><div class="pad"><nav class="row secs">${Menu.sectionsNav()}</nav><nav class="row cats">${Menu.catsNav()}</nav></div></div>
+      <main class="pad">
+        ${Menu.tx(s, "info") ? `<p class="note">${esc(Menu.tx(s, "info"))}</p>` : ""}
+        ${cats.map((c) => `<section class="cat" id="${Menu.catId(c)}"><div class="inner">
+          <div class="ch"><span class="num">${icon(ik)}</span><h2>${esc(Menu.title(c))}</h2><span class="ct">${c.items.length}</span></div>
+          ${c.items.map((i) => { const bs = Menu.badges(i);
+            return `<button class="item" ${Menu.ref(i)}><span class="l1"><span class="n">${esc(Menu.name(i))}</span><span class="dots"></span><span class="p">${Menu.price(i.price)}</span></span>${Menu.desc(i) ? `<span class="d">${esc(Menu.desc(i))}</span>` : ""}${bs.length || i.volume ? `<span class="tags">${i.volume ? `<span>${esc(i.volume)}</span>` : ""}${bs.map((b) => `<span>${i.labels.includes("recommended") ? "★ " : ""}${b.text}</span>`).join("")}</span>` : ""}</button>`; }).join("")}
+        </div></section>`).join("") || `<p class="note">${Menu.t.empty}</p>`}
+      </main>
+      <footer class="foot pad"><div class="fcard">
+        <b class="fname">${esc(info.name)}</b>
+        <div class="hours"><h3>${Menu.t.hours}</h3>${Menu.week().map((d) => `<div class="${d.today ? "today" : ""}"><span>${d.day}</span><span>${d.from}–${d.till}</span></div>`).join("")}</div>
+        <p class="addr">${esc(info.address)}<br>${esc(info.phone)}</p>
+        <a class="map" href="${info.maps}" target="_blank" rel="noopener">${Menu.t.map} →</a>
+      </div></footer>`;
+    // Add the section icons to the section buttons.
+    $app.querySelectorAll(".secs button").forEach((b, k) => b.insertAdjacentHTML("afterbegin", icon(SEC[k % SEC.length][0])));
+  },
+  onItem(item) { Menu.sheet(Menu.detail({ ...item, img: null })); },
+});
+</script>
+<script src="../../demo/switch.js"></script>
+</body>
+</html>

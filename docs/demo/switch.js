@@ -7,7 +7,7 @@
   if (!on) return;
   const VIEWS = [
     ["menu", "Menu", ROOT + "demo/menu/?demo", '<path d="M4 6h16M4 12h16M4 18h10"/>'],
-    ["plain", "Sem fotos", ROOT + "templates/11-mono/?demo&name=" + encodeURIComponent("Brasa & Bruma"), '<path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>'],
+    ["plain", "Sem fotos", ROOT + "templates/16-cafe/?demo&name=" + encodeURIComponent("Brasa & Bruma"), '<path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>'],
     ["stats", "Analytics", ROOT + "analytics/?demo&name=" + encodeURIComponent("Brasa & Bruma"), '<path d="M5 20V11M12 20V4M19 20v-6"/>'],
     ["map", "Mapa", ROOT + "tracker/?demo", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
   ];
